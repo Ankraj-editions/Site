@@ -1,5 +1,10 @@
-# Adresse unique du site : https://ankrajeditions.com
-# (Netlify renvoie déjà www.ankrajeditions.com vers elle.)
-# Le .fr, avec ou sans www, renvoie vers le .com : redirection définitive, bonne pour Google.
-https://ankrajeditions.fr/*      https://ankrajeditions.com/:splat  301!
-https://www.ankrajeditions.fr/*  https://ankrajeditions.com/:splat  301!
+# Adresse unique du site : https://ankrajlamaison.com
+# (domaine principal dans Netlify, qui renvoie lui-même www.ankrajlamaison.com vers elle).
+# Les anciennes adresses et le .fr renvoient vers elle : redirection définitive, bonne pour Google.
+# ATTENTION : ne publier ce fichier qu'APRÈS avoir mis ankrajlamaison.com en domaine principal dans Netlify.
+https://ankrajeditions.com/*       https://ankrajlamaison.com/:splat  301!
+https://www.ankrajeditions.com/*   https://ankrajlamaison.com/:splat  301!
+https://ankrajeditions.fr/*        https://ankrajlamaison.com/:splat  301!
+https://www.ankrajeditions.fr/*    https://ankrajlamaison.com/:splat  301!
+https://ankrajlamaison.fr/*        https://ankrajlamaison.com/:splat  301!
+https://www.ankrajlamaison.fr/*    https://ankrajlamaison.com/:splat  301!

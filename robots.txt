@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ankrajeditions.com/sitemap.xml
+Sitemap: https://ankrajlamaison.com/sitemap.xml

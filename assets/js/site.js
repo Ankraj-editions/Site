@@ -404,7 +404,7 @@
         bad.focus();
         return;
       }
-      var enLigne = /netlify\.app$|ankrajeditions\.(com|fr)$/.test(
+      var enLigne = /netlify\.app$|ankraj(editions|lamaison)\.(com|fr)$/.test(
         location.hostname,
       );
       if (!endpoint || (endpoint === "netlify" && !enLigne)) {
