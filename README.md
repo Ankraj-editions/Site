@@ -154,3 +154,4 @@ les réponses arrivent dans Netlify › Forms. Hors du site en ligne (ouvert dep
 - V10 (22/11/2026) : adresse officielle https://ankrajeditions.com (domaine principal Netlify).
 - V11 (26/11/2026, pas encore en ligne) : lien Instagram @ankraj.lamaison ; nouvelle adresse officielle https://ankrajlamaison.com partout (liens Google, plan du site, données structurées) ; anciennes adresses et .fr redirigées vers elle.
 - V12 (26/11/2026, pas encore en ligne) : adresse e-mail du site contact@ankrajlamaison.com (contact, mentions, données Google).
+- V13 (26/11/2026, pas encore en ligne) : âge « 5 à 10 ans » partout (textes, titres, données Google 5-10) et 26 dessins pour l’édition premium.
