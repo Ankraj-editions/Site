@@ -6,4 +6,4 @@ toute reproduction, copie, modification ou réutilisation, totale ou partielle, 
 
 Exception : les polices du dossier `fonts/` restent soumises à leur propre licence.
 
-Contact : contact@ankrajeditions.com
+Contact : contact@ankrajlamaison.com

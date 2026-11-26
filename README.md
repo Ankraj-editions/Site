@@ -129,7 +129,7 @@ les réponses arrivent dans Netlify › Forms. Hors du site en ligne (ouvert dep
 - Hébergement : dépôt GitHub `Ankraj-editions/Site` (public : Netlify gratuit ne publie pas les dépôts privés d'organisation), relié à **Netlify** (chaque modification envoyée sur GitHub met le site à jour, 15 crédits sur 300 par mois).
 - Adresse officielle (à partir de la V11) : `https://ankrajlamaison.com` (domaine principal dans Netlify, qui renvoie lui-même `www.ankrajlamaison.com` vers elle). Le fichier `_redirects` renvoie vers elle les anciennes adresses `ankrajeditions.com`, `ankrajeditions.fr` et `ankrajlamaison.fr` (avec ou sans www).
   **Ordre le jour de la mise en ligne** : 1) dans Netlify, mettre `ankrajlamaison.com` en domaine principal ; 2) seulement ensuite, envoyer le code sur GitHub. Sinon, les redirections feraient tourner le site en boucle.
-  DNS chez OVH : A `@` et A `www` vers 75.2.60.5 pour chaque domaine, sans toucher aux réglages e-mail (MX). L'adresse e-mail reste contact@ankrajeditions.com.
+  DNS chez OVH : A `@` et A `www` vers 75.2.60.5 pour chaque domaine, sans toucher aux réglages e-mail (MX). Adresse e-mail du site : contact@ankrajlamaison.com (boîte Zimbra Starter, copie vers la Gmail pro) ; l'ancienne contact@ankrajeditions.com reste active.
   Ces hébergeurs servent les adresses sans `.html` (ex. `/je-grandis`), comme prévu dans `sitemap.xml`.
 - Statistiques sans cookies : coller le petit script de Cloudflare Web Analytics ou Plausible à l'endroit indiqué en bas de chaque page.
 
@@ -153,3 +153,4 @@ les réponses arrivent dans Netlify › Forms. Hors du site en ligne (ouvert dep
 - V9 (22/11/2026) : adresse officielle en www (https://ankrajeditions.com) dans les liens Google, redirection du .fr et de l'adresse sans www (`_redirects`).
 - V10 (22/11/2026) : adresse officielle https://ankrajeditions.com (domaine principal Netlify).
 - V11 (26/11/2026, pas encore en ligne) : lien Instagram @ankraj.lamaison ; nouvelle adresse officielle https://ankrajlamaison.com partout (liens Google, plan du site, données structurées) ; anciennes adresses et .fr redirigées vers elle.
+- V12 (26/11/2026, pas encore en ligne) : adresse e-mail du site contact@ankrajlamaison.com (contact, mentions, données Google).

@@ -24,7 +24,7 @@ window.AK = {
   prixPremium: "",
   prixStandard: "",
   // Contact
-  email: "contact@ankrajeditions.com",
+  email: "contact@ankrajlamaison.com",
   instagram: "https://www.instagram.com/ankraj.lamaison",
   whatsapp: "", // ex. 'https://wa.me/336XXXXXXXX'
   // Formulaires : 'netlify' = Netlify Forms (rien d'autre à créer une fois le site sur Netlify).
