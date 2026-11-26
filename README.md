@@ -155,3 +155,4 @@ les réponses arrivent dans Netlify › Forms. Hors du site en ligne (ouvert dep
 - V11 (26/11/2026, pas encore en ligne) : lien Instagram @ankraj.lamaison ; nouvelle adresse officielle https://ankrajlamaison.com partout (liens Google, plan du site, données structurées) ; anciennes adresses et .fr redirigées vers elle.
 - V12 (26/11/2026, pas encore en ligne) : adresse e-mail du site contact@ankrajlamaison.com (contact, mentions, données Google).
 - V13 (26/11/2026, pas encore en ligne) : âge « 5 à 10 ans » partout (textes, titres, données Google 5-10) et 26 dessins pour l’édition premium.
+- V14 (26/11/2026, pas encore en ligne) : âge « Dès 3 ans, et sans limite d’âge / pour les plus petits et les plus grands » partout (textes, FAQ, données Google 3+), image de partage corrigée (elle affichait encore 5-8 ans).
