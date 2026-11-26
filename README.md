@@ -157,3 +157,4 @@ les réponses arrivent dans Netlify › Forms. Hors du site en ligne (ouvert dep
 - V13 (26/11/2026, pas encore en ligne) : âge « 5 à 10 ans » partout (textes, titres, données Google 5-10) et 26 dessins pour l’édition premium.
 - V14 (26/11/2026, pas encore en ligne) : âge « Dès 3 ans, et sans limite d’âge / pour les plus petits et les plus grands » partout (textes, FAQ, données Google 3+), image de partage corrigée (elle affichait encore 5-8 ans).
 - V15 (26/11/2026, pas encore en ligne) : nombre de dessins « plus de 30 dessins, dont 20 grandes illustrations » (standard) et « plus de 35 dessins, dont 26 grandes illustrations » (premium), en comptant les petits dessins des pages anecdotes.
+- V16 (26/11/2026, pas encore en ligne) : âge minimum passé à 4 ans (« dès 4 ans, et sans limite d’âge »), données Google 4+, image de partage mise à jour.
