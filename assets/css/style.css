@@ -1864,3 +1864,70 @@ html.cart-on {
 .is-sans-prix .prix-sep {
   display: none !important;
 }
+
+/* ===== V17 : fiche prix + page livraison ===== */
+.prix-fiche {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  margin: 1.6rem 0 2rem;
+}
+.prix-fiche__ed {
+  background: var(--papier);
+  border: 1px solid rgba(59, 42, 32, 0.14);
+  border-radius: 1.2rem;
+  padding: 1.4rem 1.6rem;
+}
+.prix-fiche__t {
+  font-family: var(--hf);
+  font-weight: 800;
+  font-size: 1.5rem;
+  margin: 0 0 0.8rem;
+}
+.prix-fiche dl { margin: 0; }
+.prix-fiche dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1.4rem;
+  padding: 0.35rem 0;
+}
+.prix-fiche dt { color: var(--encre-douce); }
+.prix-fiche dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.prix-fiche__tot {
+  border-top: 1px solid rgba(59, 42, 32, 0.18);
+  margin-top: 0.4rem;
+  padding-top: 0.7rem !important;
+}
+.prix-fiche__tot dt, .prix-fiche__tot dd { color: var(--encre); font-weight: 700; font-size: 1.55rem; }
+.prix-fiche__n { font-size: 1.25rem; color: var(--encre-douce); margin: 0.9rem 0 0; line-height: 1.45; }
+.prix-fiche__n a, .prix-fiche__lien a { color: var(--terre); }
+.prix-fiche__lien { grid-column: 1 / -1; margin: 0; font-size: 1.35rem; }
+.is-sans-prix .prix-fiche { display: none; }
+@media (max-width: 560px) { .prix-fiche { grid-template-columns: 1fr; } }
+
+.tab-livraison {
+  width: 100%;
+  max-width: 68ch;
+  border-collapse: collapse;
+  margin: 1.4rem 0 1.8rem;
+  font-size: 1.5rem;
+  background: var(--papier);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.tab-livraison th, .tab-livraison td {
+  text-align: left;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid rgba(59, 42, 32, 0.12);
+  vertical-align: top;
+}
+.tab-livraison thead th { background: var(--chocolat); color: var(--fond); font-family: var(--hf); font-size: 1.35rem; }
+.tab-livraison tbody th { font-weight: 600; }
+.prose ol { padding-left: 2.2rem; }
+@media (max-width: 560px) { .tab-livraison { font-size: 1.3rem; } .tab-livraison th, .tab-livraison td { padding: 0.8rem; } }
+.tab-livraison td { white-space: nowrap; }
+.tab-livraison td:last-child { white-space: normal; }
+.prix-fiche[data-sel="premium"] [data-fiche="standard"],
+.prix-fiche[data-sel="standard"] [data-fiche="premium"] { display: none; }
+.prix-fiche[data-sel] { grid-template-columns: 1fr; }

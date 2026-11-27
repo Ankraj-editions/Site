@@ -596,3 +596,15 @@
     el.textContent = new Date().getFullYear();
   });
 })();
+
+/* V17 : la fiche prix suit l'édition choisie */
+(function () {
+  var fiche = document.querySelector(".prix-fiche");
+  if (!fiche) return;
+  function maj() {
+    var r = document.querySelector('input[name="ed"]:checked');
+    if (r) fiche.setAttribute("data-sel", r.value);
+  }
+  document.querySelectorAll('input[name="ed"]').forEach(function (r) { r.addEventListener("change", maj); });
+  maj();
+})();
