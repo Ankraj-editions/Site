@@ -61,6 +61,7 @@
    <label><input type="radio" name="qte" value="3"><span><b>3 livres</b><small data-pk="3"></small></span><em data-badge="3"></em></label>
   </div>
   <p class="cmd__hint" data-upsell></p>
+  <p class="cmd__plus"><a href="#grp-t" data-plus>Plus de 3 exemplaires (école, association, famille) ? Demandez un prix</a></p>
  </fieldset>
 
  <div class="cmd__msg" data-msg hidden></div>
@@ -85,7 +86,25 @@
   </dl>
   <a class="btn btn--terre cmd__go" href="#" data-go>Continuer vers le paiement</a>
   <p class="cmd__sous">Vous saisirez l’adresse de livraison à l’étape suivante, sur la page sécurisée de Stripe. Aucun frais ajouté ensuite.</p>
-  <a class="cmd__alt" href="contact.html" data-alt hidden>Demander un envoi groupé ou un devis</a>
+ </section>
+
+ <section class="cmd__grp" data-grp hidden aria-labelledby="grp-t">
+  <h2 id="grp-t">Demander un envoi groupé ou un devis</h2>
+  <p>Remplissez ces quelques lignes : nous vous répondons sous 48 h avec un prix et une date de livraison.</p>
+  <form data-form="contact" name="commande-groupee" method="POST" data-netlify="true" netlify-honeypot="_gotcha" novalidate><input type="hidden" name="form-name" value="commande-groupee">
+   <div class="notice notice--ok" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></svg><span></span></div>
+   <div class="notice notice--err" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 16.5v.5"/></svg><span></span></div>
+   <div class="notice notice--info" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 16.5v.5"/></svg><span></span></div>
+   <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true">
+   <div class="field"><label for="g-ter">Territoire ou pays</label><input id="g-ter" name="territoire" required autocomplete="country-name"><span class="field__err" aria-live="polite"></span></div>
+   <div class="field"><label for="g-ville">Ville</label><input id="g-ville" name="ville" required autocomplete="address-level2"><span class="field__err" aria-live="polite"></span></div>
+   <div class="field"><label for="g-qte">Nombre d’exemplaires</label><input id="g-qte" name="quantite" type="number" min="1" max="500" inputmode="numeric" required><span class="field__err" aria-live="polite"></span></div>
+   <div class="field"><label for="g-mail">Votre adresse e-mail</label><input id="g-mail" name="email" type="email" required autocomplete="email"><span class="field__err" aria-live="polite"></span></div>
+   <div class="field"><label for="g-tel">Téléphone (facultatif)</label><input id="g-tel" name="telephone" type="tel" autocomplete="tel"></div>
+   <div class="field"><label for="g-msg">Un mot à ajouter (facultatif)</label><textarea id="g-msg" name="message" rows="3"></textarea></div>
+   <button class="btn btn--terre" type="submit">Envoyer ma demande</button>
+   <p class="cmd__sous">Vous préférez un e-mail ? <a href="#" data-mailto>Écrivez-nous directement</a>.</p>
+  </form>
  </section>
  <p class="cmd__back"><a href="je-grandis.html">← Retour au livre</a> · <a href="livraison.html">Tout savoir sur la livraison</a></p>
 </div>
@@ -118,11 +137,24 @@
     $('[data-v-livres]').textContent=eur(PRIX*q);
     $('[data-v-liv]').textContent= liv==null?'à confirmer':eur(liv);
     $('[data-v-tot]').textContent= liv==null?'—':eur(PRIX*q+liv);
-    var go=$('[data-go]'); go.hidden= ww || liv==null; $('[data-alt]').hidden= z==='fr';
+    var go=$('[data-go]'); go.hidden= ww || liv==null;
+    var grp=$('[data-grp]'); if(z!=='fr'){grp.hidden=false;} else if(!grp.dataset.force){grp.hidden=true;}
+    var lab={ag:'Martinique / Guadeloupe / Guyane',rm:'La Réunion / Mayotte',ww:''}; var ter=$('#g-ter'); if(ter && !ter.dataset.touched) ter.value= z==='fr'?'France métropolitaine':(lab[z]||'');
+    var gq=$('#g-qte'); if(gq && !gq.dataset.touched) gq.value=q;
+    var ml=$('[data-mailto]'); if(ml){var sub='Commande groupée Je Grandis - '+(ter&&ter.value||'');ml.href='mailto:'+((window.AK&&AK.email)||'contact@ankrajlamaison.com')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent('Bonjour,\n\nTerritoire / pays : '+(ter&&ter.value||'')+'\nVille : \nNombre d\'exemplaires : '+(gq&&gq.value||'')+'\n\nMerci !');}
     var now=new Date(); $('[data-eta]').textContent= z==='fr' ? 'Entre le '+jour(ouvres(now,8))+' et le '+jour(ouvres(now,14)) : 'Délai selon destination';
     $('[data-noel]').textContent='';
   }
   document.querySelectorAll('input[name="zone"],input[name="qte"]').forEach(function(r){r.addEventListener('change',maj);});
+  ['#g-ter','#g-qte'].forEach(function(s){var e=$(s); if(e) e.addEventListener('input',function(){e.dataset.touched=1;maj();});});
+  var pl=$('[data-plus]'); if(pl) pl.addEventListener('click',function(){var g=$('[data-grp]'); g.dataset.force=1; g.hidden=false; var q=$('#g-qte'); if(q){q.value=''; q.dataset.touched=1;}});
+  var qs=+(new URLSearchParams(location.search).get('q')||1);
+  if(qs>3){var g=$('[data-grp]'); g.dataset.force=1; g.hidden=false; var gq=$('#g-qte'); gq.value=qs; gq.dataset.touched=1;}
+  var qr=document.querySelector('input[name="qte"][value="'+Math.min(3,Math.max(1,qs))+'"]'); if(qr) qr.checked=true;
+  $('[data-go]').addEventListener('click',function(e){
+    if(window.AK && AK.stripePremium){ this.href=AK.stripePremium; return; }
+    e.preventDefault(); var d=document.getElementById('dlg-soon'); if(d&&d.showModal){var t=d.querySelector('[data-soon-what]'); if(t) t.textContent='Le paiement en ligne de l’édition premium ouvre le 4 décembre.'; d.showModal();}
+  });
   maj();
 })();
 </script>

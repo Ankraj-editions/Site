@@ -1977,3 +1977,9 @@ html.cart-on {
 .cmd__back { text-align: center; font-size: 1.4rem; margin-top: 2.4rem; }
 .cmd__back a { color: var(--encre-douce); }
 @media (max-width: 480px) { .cmd__packs { grid-template-columns: 1fr; } .cmd__h { font-size: 2.8rem; } }
+.cmd__plus { margin: .8rem 0 0; font-size: 1.4rem; }
+.cmd__plus a { color: var(--encre-douce); }
+.cmd__grp { margin-top: 2.4rem; background: var(--papier); border-radius: 1.6rem; padding: 1.8rem; border: 1px solid rgba(59,42,32,.12); }
+.cmd__grp h2 { font-family: var(--hf); font-weight: 900; font-size: 2.2rem; margin: 0 0 .6rem; }
+.cmd__grp > p { font-size: 1.5rem; margin: 0 0 1.4rem; }
+.cmd__grp .btn { width: 100%; justify-content: center; }

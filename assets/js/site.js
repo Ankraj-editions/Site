@@ -85,7 +85,16 @@
   var dlg = $("#dlg-soon");
   $$("[data-buy]").forEach(function (a) {
     var kind = a.getAttribute("data-buy"),
-      url = kind === "standard" ? AK.amazonStandard : AK.stripePremium;
+      url = kind === "standard" ? AK.amazonStandard : "commande.html";
+    /* V18 : l'édition premium passe par l'étape « Votre commande » (destination, quantité) */
+    if (kind === "premium" && !attente) {
+      a.href = "commande.html";
+      a.addEventListener("click", function () {
+        var q = a.hasAttribute("data-checkout") ? (window.__akq || 1) : 1;
+        a.href = "commande.html?q=" + Math.max(1, q);
+      });
+      return;
+    }
     if (url) {
       a.href = withUtm(url);
       if (kind === "standard") {
