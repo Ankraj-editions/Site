@@ -1931,3 +1931,49 @@ html.cart-on {
 .prix-fiche[data-sel="premium"] [data-fiche="standard"],
 .prix-fiche[data-sel="standard"] [data-fiche="premium"] { display: none; }
 .prix-fiche[data-sel] { grid-template-columns: 1fr; }
+
+/* ===== V17 : étape commande « Où livrer ? » ===== */
+.cmd__in { max-width: 56rem; margin: 0 auto; padding: 2.4rem var(--g) 8rem; }
+.cmd__step { font-size: 1.3rem; letter-spacing: .04em; color: var(--encre-douce); margin: 0 0 .6rem; }
+.cmd__step span { color: var(--terre); font-weight: 700; }
+.cmd__h { font-family: var(--hf); font-weight: 900; font-size: 3.4rem; letter-spacing: -.02em; margin: 0 0 1.6rem; }
+.cmd__prod { display: flex; gap: 1.4rem; align-items: center; background: var(--papier); border-radius: 1.2rem; padding: 1.2rem; border: 1px solid rgba(59,42,32,.12); }
+.cmd__prod img { border-radius: .6rem; width: 7.2rem; height: auto; }
+.cmd__prod b { display: block; font-size: 1.6rem; }
+.cmd__prod span { display: block; font-size: 1.35rem; color: var(--encre-douce); }
+.cmd__prod .cmd__pu { color: var(--encre); font-weight: 600; margin-top: .3rem; }
+.cmd__f { border: 0; padding: 0; margin: 2.6rem 0 0; }
+.cmd__f legend { font-family: var(--hf); font-weight: 800; font-size: 2rem; margin-bottom: 1rem; }
+.cmd__opts { display: grid; gap: .8rem; }
+.cmd__opts label, .cmd__packs label { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 5.2rem; padding: 1rem 1.4rem; background: var(--papier); border: 1.5px solid rgba(59,42,32,.16); border-radius: 1.2rem; cursor: pointer; font-size: 1.6rem; }
+.cmd__opts input, .cmd__packs input { accent-color: var(--terre); width: 2rem; height: 2rem; flex: none; }
+.cmd__opts label:has(input:checked), .cmd__packs label:has(input:checked) { border-color: var(--encre); box-shadow: 0 2px 0 rgba(42,29,22,.12); }
+.cmd__packs { display: grid; grid-template-columns: repeat(3,1fr); gap: .8rem; }
+.cmd__packs label { flex-direction: column; align-items: flex-start; padding-top: 1.2rem; }
+.cmd__packs b { font-size: 1.7rem; }
+.cmd__packs small { display: block; font-size: 1.25rem; color: var(--encre-douce); line-height: 1.35; margin-top: .3rem; }
+.cmd__packs em { font-style: normal; font-size: 1.15rem; font-weight: 700; background: var(--soleil); color: var(--chocolat); border-radius: 99px; padding: .2rem .7rem; margin-top: .6rem; }
+.cmd__packs input { position: absolute; top: 1.1rem; right: 1.1rem; }
+.cmd__hint { font-size: 1.4rem; color: var(--terre); font-weight: 600; margin: 1rem 0 0; }
+.cmd__msg { margin-top: 2rem; background: #fff1c9; border-radius: 1.2rem; padding: 1.4rem 1.6rem; font-size: 1.5rem; line-height: 1.5; }
+.cmd__pod { margin-top: 2.8rem; background: var(--chocolat); color: var(--fond); border-radius: 1.6rem; padding: 2rem; }
+.cmd__pod h2 { font-family: var(--hf); font-weight: 900; font-size: 2.2rem; margin: 0 0 .6rem; color: var(--fond); }
+.cmd__pod p { font-size: 1.5rem; line-height: 1.5; margin: 0; }
+.cmd__pod b { color: var(--soleil); }
+.cmd__tl { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; gap: 1rem; counter-reset: tl; }
+.cmd__tl li { position: relative; padding-left: 3.4rem; font-size: 1.4rem; }
+.cmd__tl li:before { counter-increment: tl; content: counter(tl); position: absolute; left: 0; top: 0; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--soleil); color: var(--chocolat); font-weight: 800; display: grid; place-items: center; font-size: 1.25rem; }
+.cmd__tl li b { display: block; color: var(--fond); font-size: 1.5rem; }
+.cmd__tl li span { color: rgba(242,232,213,.75); }
+.cmd__noel:empty { display: none; }
+.cmd__recap { margin-top: 2.4rem; background: var(--papier); border-radius: 1.6rem; padding: 1.8rem; border: 1px solid rgba(59,42,32,.12); }
+.cmd__recap dl { margin: 0 0 1.6rem; }
+.cmd__recap dl > div { display: flex; justify-content: space-between; font-size: 1.6rem; padding: .4rem 0; }
+.cmd__recap dd { margin: 0; font-weight: 600; }
+.cmd__tot { border-top: 1px solid rgba(59,42,32,.18); margin-top: .5rem; padding-top: .9rem !important; font-size: 1.9rem !important; font-weight: 800; }
+.cmd__go { width: 100%; justify-content: center; min-height: 5.6rem; font-size: 1.7rem; }
+.cmd__sous { font-size: 1.3rem; color: var(--encre-douce); margin: 1rem 0 0; text-align: center; }
+.cmd__alt { display: block; text-align: center; margin-top: 1.2rem; font-weight: 700; color: var(--terre); font-size: 1.5rem; }
+.cmd__back { text-align: center; font-size: 1.4rem; margin-top: 2.4rem; }
+.cmd__back a { color: var(--encre-douce); }
+@media (max-width: 480px) { .cmd__packs { grid-template-columns: 1fr; } .cmd__h { font-size: 2.8rem; } }
