@@ -454,3 +454,140 @@
     transition: none;
   }
 }
+
+/* V22 : livre en 3D dans la fiche (tourne tout seul, se fait tourner au doigt) */
+.gal__main .b3d {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+  cursor: grab;
+  touch-action: pan-y;
+  transition: opacity 0.35s;
+}
+.gal__main .b3d:active {
+  cursor: grabbing;
+}
+.gal__main.is-flat .b3d {
+  opacity: 0;
+  pointer-events: none;
+}
+.gal__main:not(.is-flat) > img {
+  opacity: 0;
+  pointer-events: none;
+}
+.b3d__book {
+  position: relative;
+  width: 58%;
+  aspect-ratio: 2481/3506;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.b3d__f {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.b3d__f img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.b3d__front,
+.b3d__back {
+  inset: 0;
+  border-radius: 1px 3px 3px 1px;
+}
+.b3d__spine,
+.b3d__pages {
+  top: 0;
+  height: 100%;
+  left: 50%;
+}
+.b3d__pages {
+  background: repeating-linear-gradient(90deg, #f7efe0 0 1px, #e4d6bd 1px 2px);
+}
+.b3d__top,
+.b3d__bot {
+  left: 0;
+  width: 100%;
+  top: 50%;
+  background: repeating-linear-gradient(0deg, #f7efe0 0 1px, #e4d6bd 1px 2px);
+}
+/* ombre et lumière qui suivent la rotation */
+.b3d__f:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #2a1d16;
+  opacity: var(--sh, 0);
+  pointer-events: none;
+}
+.b3d__shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+/* Standard : couverture brillante, reflet net qui glisse */
+.b3d[data-edition="standard"] .b3d__shine {
+  background: linear-gradient(
+    105deg,
+    transparent calc(var(--gx, 50%) - 22%),
+    rgba(255, 255, 255, 0.55) var(--gx, 50%),
+    transparent calc(var(--gx, 50%) + 14%)
+  );
+  mix-blend-mode: soft-light;
+  opacity: var(--gl, 0.8);
+}
+/* Premium : couverture mate, lumière douce et grain velouté, pas de reflet */
+.b3d[data-edition="premium"] .b3d__shine {
+  background:
+    radial-gradient(120% 90% at var(--gx, 50%) 30%, rgba(255, 248, 235, 0.18), transparent 70%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+.b3d[data-edition="premium"] .b3d__front img,
+.b3d[data-edition="premium"] .b3d__back img {
+  filter: saturate(0.94) contrast(0.97);
+}
+.b3d__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  width: 52%;
+  height: 5%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(59, 42, 32, 0.38), transparent);
+  filter: blur(4px);
+}
+.b3d__hint {
+  position: absolute;
+  bottom: 2.2rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 1.2rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--encre-doux, #7a5a45);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.gal__main .b3d img {
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+  border-radius: 0;
+  transition: none;
+}

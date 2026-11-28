@@ -1406,7 +1406,7 @@ div.akh-in {
 .akh-tome__cover {
   display: grid;
   place-items: center;
-  aspect-ratio: 2/3;
+  aspect-ratio: 210/297;
   border-radius: 2px 6px 6px 2px;
   overflow: hidden;
   position: relative;

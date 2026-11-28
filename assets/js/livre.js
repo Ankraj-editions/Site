@@ -119,13 +119,16 @@
 (function () {
   var g = document.querySelector("[data-gal]");
   if (g) {
-    var main = g.querySelector(".gal__main img");
+    var main = g.querySelector(".gal__main > img");
     g.querySelectorAll(".gal__thumbs button").forEach(function (b) {
       b.addEventListener("click", function () {
         g.querySelectorAll(".gal__thumbs button").forEach(function (x) {
           x.removeAttribute("aria-current");
         });
         b.setAttribute("aria-current", "true");
+        /* V22 : la 1re vignette affiche le livre en 3D */
+        main.parentNode.classList.toggle("is-flat", !b.hasAttribute("data-b3d-thumb"));
+        if (b.hasAttribute("data-b3d-thumb")) return;
         main.classList.add("is-swap");
         setTimeout(function () {
           main.src = b.dataset.src;
