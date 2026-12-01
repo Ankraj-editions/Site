@@ -1983,3 +1983,9 @@ html.cart-on {
 .cmd__grp h2 { font-family: var(--hf); font-weight: 900; font-size: 2.2rem; margin: 0 0 .6rem; }
 .cmd__grp > p { font-size: 1.5rem; margin: 0 0 1.4rem; }
 .cmd__grp .btn { width: 100%; justify-content: center; }
+
+/* V24 : choix du papier dans la commande */
+.cmd__packs label.is-off { opacity: 0.45; pointer-events: none; }
+.cmd__pap { grid-template-columns: 1fr 1fr; }
+.cmd__hint a { color: var(--terre, #8a5230); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .cmd__pap { grid-template-columns: 1fr; } }
