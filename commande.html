@@ -125,7 +125,7 @@
   var LIV={fr:4.90, om1:8.90, om2:9.50, af:16.90};
   /* Délais : [fabrication min, max (jours ouvrés)], [livraison min, max (jours ouvrables)] ou total en jours ouvrés */
   var DELAI={
-    fr:{creme:{tot:[8,14]}, blanc:{fab:[3,5],liv:[2,4]}},
+    fr:{creme:{tot:[8,14]}, blanc:{fab:[3,5],liv:[2,2]}},
     om1:{blanc:{fab:[3,5],liv:[3,8]}}, om2:{blanc:{fab:[3,5],liv:[3,8]}},
     af:{creme:{fab:[3,5],liv:[3,8]}, blanc:{fab:[3,5],liv:[3,8]}}
   };
@@ -137,6 +137,12 @@
   function ouvres(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);var w=d.getDay();if(w&&w<6)n--;}return d;}
   function ouvrables(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);if(d.getDay())n--;}return d;}
   function jour(d){return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});}
+  function eta(z,p){var d=(DELAI[z]||{})[p], now=new Date();
+    if(!d) return null;
+    if(d.tot) return [ouvres(now,d.tot[0]),ouvres(now,d.tot[1])];
+    return [ouvrables(ouvres(now,d.fab[0]),d.liv[0]), ouvrables(ouvres(now,d.fab[1]),d.liv[1])];}
+  function apresNoel(e){var now=new Date(), noel=new Date(now.getFullYear(),11,24,23,59);
+    return !!(e && now.getMonth()===11 && now.getDate()<25 && e[1]>noel);}
   function maj(){
     var z=val('zone'), ww=z==='ww', liv=LIV[z];
     /* papiers disponibles selon la destination */
@@ -152,7 +158,9 @@
     $('[data-pap-bloc]').hidden=ww; $('[data-qte-bloc]').hidden=ww; $('.cmd__recap dl').hidden=ww; $('.cmd__pod').hidden=ww;
     /* conseils papier */
     var h=$('[data-pap-hint]'), t='';
-    if(z==='fr' && p==='blanc') t='Notre conseil : la version Signature, sur papier crème, au même prix. <a href="#" data-to-creme>Passer en papier crème</a>';
+    var cremeTard= z==='fr' && apresNoel(eta('fr','creme'));
+    if(z==='fr' && p==='creme' && cremeTard) t='Petit mot du Soleil ☀️ Commandé aujourd’hui, le papier crème risque d’arriver juste après le sapin. Le papier blanc, lui, arrive à temps pour Noël. <a href="#" data-to-blanc>Passer en papier blanc</a>';
+    else if(z==='fr' && p==='blanc' && !cremeTard) t='Notre conseil : la version Signature, sur papier crème, au même prix. <a href="#" data-to-creme>Passer en papier crème</a>';
     else if(z==='om1'||z==='om2') t='Vers l’Outre-mer, nous imprimons pour l’instant sur papier blanc : même contenu, même couverture mate.';
     else if(z==='af' && p==='creme' && q>=2) t='Pour un envoi de plusieurs livres vers l’Afrique, nous vous conseillons le papier blanc. <a href="#" data-to-blanc>Choisir le papier blanc</a>';
     else if(z==='af' && p==='blanc') t='Le papier blanc vers l’Afrique se commande à partir de 2 exemplaires.';
@@ -178,7 +186,7 @@
     if(d&&d.tot){a=ouvres(now,d.tot[0]); b=ouvres(now,d.tot[1]); $('[data-fab]').textContent='Quelques jours';}
     else if(d){a=ouvrables(ouvres(now,d.fab[0]),d.liv[0]); b=ouvrables(ouvres(now,d.fab[1]),d.liv[1]); $('[data-fab]').textContent=d.fab[0]+' à '+d.fab[1]+' jours ouvrés';}
     $('[data-eta]').textContent= a ? 'Entre le '+jour(a)+' et le '+jour(b) : 'Délai selon destination';
-    var noel=new Date(now.getFullYear(),11,24), n=$('[data-noel]');
+    var noel=new Date(now.getFullYear(),11,24,23,59), n=$('[data-noel]');
     n.textContent= (b && now.getMonth()===11 && now.getDate()<25) ? (b<=noel ? 'Commandé aujourd’hui, il arrive avant Noël.' : 'Attention : commandé aujourd’hui, il risque d’arriver après Noël.') : '';
   }
   document.querySelectorAll('input[name="zone"],input[name="qte"],input[name="pap"]').forEach(function(r){r.addEventListener('change',maj);});
