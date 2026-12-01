@@ -158,3 +158,17 @@ les réponses arrivent dans Netlify › Forms. Hors du site en ligne (ouvert dep
 - V14 (26/11/2026, pas encore en ligne) : âge « Dès 3 ans, et sans limite d’âge / pour les plus petits et les plus grands » partout (textes, FAQ, données Google 3+), image de partage corrigée (elle affichait encore 5-8 ans).
 - V15 (26/11/2026, pas encore en ligne) : nombre de dessins « plus de 30 dessins, dont 20 grandes illustrations » (standard) et « plus de 35 dessins, dont 26 grandes illustrations » (premium), en comptant les petits dessins des pages anecdotes.
 - V16 (26/11/2026, pas encore en ligne) : âge minimum passé à 4 ans (« dès 4 ans, et sans limite d’âge »), données Google 4+, image de partage mise à jour.
+
+## Paiement en ligne (V26)
+
+Deux fonctions Netlify, dans `netlify/functions/` :
+- `commande` : reçoit zone + papier + quantité, revérifie les règles (`_regles.js`) et crée la page de paiement Stripe.
+- `stripe-webhook` : après paiement, papier crème → impression automatique chez Lulu ; papier blanc → commande à passer à la main sur TheBookEdition. Chaque commande arrive dans le formulaire Netlify « commandes » (e-mail de notification).
+
+Variables à saisir dans Netlify (Site configuration → Environment variables), jamais dans le code :
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_CREME`, `STRIPE_PRICE_BLANC`, `SITE_URL`, `CONTACT_EMAIL`,
+`LULU_CLIENT_KEY`, `LULU_CLIENT_SECRET`, `LULU_API_BASE` (sandbox : https://api.sandbox.lulu.com, production : https://api.lulu.com),
+`LULU_POD_PACKAGE_ID`, `LULU_INTERIOR_URL`, `LULU_COVER_URL`, `LULU_SHIPPING_LEVEL` (MAIL).
+
+Webhook Stripe à créer vers `https://ankrajlamaison.com/.netlify/functions/stripe-webhook`, événement `checkout.session.completed`.
+Activer ensuite `paiementEnLigne: true` dans `assets/js/config.js`.

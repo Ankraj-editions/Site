@@ -12,6 +12,8 @@ window.AK = {
 
   // Lien de paiement Stripe de l'édition premium (ex. 'https://buy.stripe.com/xxxx')
   stripePremium: "",
+  // Paiement en ligne de l’édition premium (fonctions Netlify + Stripe). Passer à true le jour du lancement.
+  paiementEnLigne: false,
   // Page Amazon de l'édition standard (ex. 'https://www.amazon.fr/dp/XXXXXXXXXX')
   amazonStandard: "",
   // PRIX

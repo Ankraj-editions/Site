@@ -115,6 +115,7 @@
    <p class="cmd__sous">Vous préférez un e-mail ? <a href="#" data-mailto>Écrivez-nous directement</a>.</p>
   </form>
  </section>
+ <form name="commandes" data-netlify="true" hidden><input name="commande"><input name="date"><input name="papier"><input name="imprimeur"><input name="quantite"><input name="zone"><input name="montant"><input name="nom"><input name="email"><input name="telephone"><input name="adresse"><input name="statut"></form>
  <p class="cmd__back"><a href="je-grandis.html">← Retour au livre</a> · <a href="livraison.html">Tout savoir sur la livraison</a></p>
 </div>
 <script>
@@ -197,8 +198,16 @@
   set('qte',Math.min(3,Math.max(1,qs)));
   $('[data-go]').addEventListener('click',function(e){
     /* Paiement : branché au moment du lancement (Stripe). Le choix zone / papier / quantité part avec la commande. */
-    if(window.AK && AK.stripePremium){ this.href=AK.stripePremium; return; }
-    e.preventDefault(); var d=document.getElementById('dlg-soon'); if(d&&d.showModal){var t=d.querySelector('[data-soon-what]'); if(t) t.textContent='Le paiement en ligne de l’édition premium ouvre le 4 décembre.'; d.showModal();}
+    e.preventDefault();
+    var go=this;
+    if(window.AK && AK.paiementEnLigne){
+      if(go.dataset.busy) return; go.dataset.busy=1; var t0=go.textContent; go.textContent='Ouverture du paiement…';
+      fetch('/.netlify/functions/commande',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({zone:val('zone'),papier:val('pap'),qte:+val('qte')})})
+        .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+        .then(function(x){ if(x.ok&&x.j.url){location.href=x.j.url;} else {throw new Error(x.j.erreur||'');} })
+        .catch(function(err){ go.textContent=t0; delete go.dataset.busy; alert((err&&err.message)||'Le paiement est momentanément indisponible. Réessayez dans un instant.'); });
+      return;
+    } var d=document.getElementById('dlg-soon'); if(d&&d.showModal){var t=d.querySelector('[data-soon-what]'); if(t) t.textContent='Le paiement en ligne de l’édition premium ouvre le 4 décembre.'; d.showModal();}
   });
   maj();
 })();
