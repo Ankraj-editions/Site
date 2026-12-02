@@ -207,7 +207,7 @@
         .then(function(x){ if(x.ok&&x.j.url){location.href=x.j.url;} else {throw new Error(x.j.erreur||'');} })
         .catch(function(err){ go.textContent=t0; delete go.dataset.busy; alert((err&&err.message)||'Le paiement est momentanément indisponible. Réessayez dans un instant.'); });
       return;
-    } var d=document.getElementById('dlg-soon'); if(d&&d.showModal){var t=d.querySelector('[data-soon-what]'); if(t) t.textContent='Le paiement en ligne de l’édition premium ouvre le 4 décembre.'; d.showModal();}
+    } var d=document.getElementById('dlg-soon'); if(d&&d.showModal){var t=d.querySelector('[data-soon-what]'); if(t) t.textContent='Le paiement en ligne de l’édition premium ouvre le 3 décembre.'; d.showModal();}
   });
   maj();
 })();
