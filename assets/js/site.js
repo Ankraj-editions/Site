@@ -1,3 +1,13 @@
+/* Contenus datés (heure de Paris) : data-du="AAAA-MM-JJ" = visible à partir de ce jour,
+   data-jusqu="AAAA-MM-JJ" = visible jusqu'à ce jour inclus. Ex. offre de Noël, « hors frais éventuels ». */
+(function () {
+  var auj = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+  document.querySelectorAll("[data-du],[data-jusqu]").forEach(function (el) {
+    var du = el.getAttribute("data-du"), au = el.getAttribute("data-jusqu");
+    if ((du && auj < du) || (au && auj > au)) el.remove();
+  });
+})();
+
 /* Ankraj Éditions — comportements communs */
 (function () {
   var AK = window.AK || {};
@@ -616,13 +626,4 @@
   }
   document.querySelectorAll('input[name="ed"]').forEach(function (r) { r.addEventListener("change", maj); });
   maj();
-})();
-
-/* Mentions temporaires : <span data-jusqu="AAAA-MM-JJ">…</span> disparaît le lendemain de cette date.
-   Ex. « (hors frais éventuels) » sous l'édition standard jusqu'au changement de prix KDP. */
-(function () {
-  var auj = new Date().toISOString().slice(0, 10);
-  document.querySelectorAll("[data-jusqu]").forEach(function (el) {
-    if (auj > el.getAttribute("data-jusqu")) el.remove();
-  });
 })();

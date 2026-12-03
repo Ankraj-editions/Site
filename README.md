@@ -181,10 +181,12 @@ Activer ensuite `paiementEnLigne: true` dans `assets/js/config.js`.
 | Zone | Livraison | Papier crème (Lulu) | Papier blanc (TheBookEdition) |
 |---|---|---|---|
 | `fr` France (et Monaco) | 3,90 € (1 livre) · 4,90 € (2-3) · 5,90 € (4-5) | dès 1 livre, 8 à 14 jours ouvrés | dès 1 livre, 5 à 7 jours |
-| `om1` Antilles, Guyane, Réunion, Mayotte | 8,90 € | dès 1 livre, 12 à 19 jours ouvrés | 6 à 13 jours |
-| `om2` Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna | 9,50 € | dès 3 livres (`minCreme: 3`), envoi Lulu `PRIORITY_MAIL` | dès 1 livre |
-| `af` Sénégal, Cameroun, Côte d’Ivoire, Bénin, Congo | 12,90 € | dès 1 livre, 6 à 13 jours | dès 2 livres (`minBlanc: 2`), 6 à 13 jours |
+| `om1` Antilles, Guyane, Réunion, Mayotte | 8,90 € (offre Noël : 5,00 € en blanc) | non (crème réservé à la France) | dès 1 livre, 6 à 13 jours |
+| `om2` Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna | 9,50 € | non | dès 1 livre |
+| `af` Sénégal, Cameroun, Côte d’Ivoire, Bénin, Congo (CG et CD) | 12,90 € | non | dès 2 livres (`minBlanc: 2`), 6 à 13 jours |
 
+- **Papier crème (Lulu) réservé à la France** : hors de France, Lulu joint des documents de douane avec son coût de fabrication (réponse Lulu du 3/12/2026).
+- **Offre de Noël** du 7 au 24/12/2026 : `OFFRE` dans `_regles.js` et `commande.html`, s'active et s'arrête seule.
 - **1 à 5 livres par commande** (4 et 5 derrière le bouton « + 4 ou 5 livres »). Au-delà : formulaire « commande-groupee ».
 - **Klarna** (paiement en plusieurs fois) proposé partout dès **30 €** livraison comprise (`KLARNA_MIN` dans `commande.js`). Andy est payé en une fois par Stripe.
 - France : prix selon le nombre de livres (tableau dans `_regles.js`, `LIV.fr` dans `commande.html`).

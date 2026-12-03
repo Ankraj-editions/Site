@@ -13,7 +13,7 @@ exports.handler = async (event) => {
   const price = papier === "creme" ? process.env.STRIPE_PRICE_CREME : process.env.STRIPE_PRICE_BLANC;
   const site = process.env.SITE_URL || "https://ankrajlamaison.com";
   const [dmin, dmax] = z.delai[papier];
-  const livraison = fraisLivraison(z, qte);
+  const livraison = fraisLivraison(d.zone, qte, undefined, papier);
 
   const p = new URLSearchParams();
   p.set("mode", "payment");

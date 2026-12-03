@@ -21,6 +21,8 @@
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="ann" role="region" aria-label="Annonces">
   <a class="is-on" href="je-grandis.html" data-ann-vente>« Je Grandis » · édition premium<span class="prix-sep"> ·&nbsp;</span><span data-price="premium"></span></a>
+  <a href="livraison.html" data-ann-vente data-du="2026-12-07" data-jusqu="2026-12-24">🎄 Noël : livraison à 1 centime dès 2 livres</a>
+  <a href="livraison.html" data-ann-vente data-du="2026-12-25">Livraison à 1 centime dès 2 livres</a>
   <a href="je-grandis.html#standard" data-ann-vente>« Je Grandis » · édition standard · sur Amazon</a>
   <a href="je-grandis.html" data-attente-open data-ann-attente hidden>« Je Grandis » arrive · Soyez prévenu·e</a>
   <a href="notre-mission.html" data-ann-attente hidden>Maison d’édition afro-caribéenne</a>
@@ -47,7 +49,7 @@
 
  <fieldset class="cmd__f"><legend>Où livrer ?</legend>
   <div class="cmd__opts" data-zones>
-   <label><input type="radio" name="zone" value="fr" checked><span>France métropolitaine</span></label>
+   <label><input type="radio" name="zone" value="fr" checked><span>France hexagonale</span></label>
    <label><input type="radio" name="zone" value="om1"><span>Antilles, Guyane, Réunion, Mayotte</span></label>
    <label><input type="radio" name="zone" value="om2"><span>Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna</span></label>
    <label><input type="radio" name="zone" value="af"><span>Sénégal, Cameroun, Côte d’Ivoire, Bénin, Congo</span></label>
@@ -129,14 +131,18 @@
      Papier crème = Lulu (commande automatique). Papier blanc = TheBookEdition (commande passée à la main). */
   var PRIX=24.90;
   var LIV={fr:[3.90,4.90,4.90,5.90,5.90], om1:8.90, om2:9.50, af:12.90}; /* mêmes prix que netlify/functions/_regles.js */
-  function LV(z,k){var l=LIV[z]; return l==null?null:(l.length?l[k-1]:l);}
+  /* Offre de Noël : mêmes dates et prix que netlify/functions/_regles.js (OFFRE) */
+  var OFFRE={du:'2026-12-07', au:'9999-12-31', liv:{fr:[3,0.01,0.01,0.01,0.01], om1:{blanc:[5,5,5,5,5]}}};
+  var AUJ=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}), ENOFFRE=AUJ>=OFFRE.du&&AUJ<=OFFRE.au, NOEL=ENOFFRE&&AUJ<='2026-12-24'; /* 🎄 seulement jusqu'au 24/12 */
+  function LV(z,k){var o=ENOFFRE&&OFFRE.liv[z]; if(o&&!o.length) o=o[val('pap')]; var l=o||LIV[z]; return l==null?null:(l.length?l[k-1]:l);}
+  function fl(l){return l===0.01?'1 centime':eur(l);}
   /* Délais : [fabrication min, max (jours ouvrés)], [livraison min, max (jours ouvrables)] ou total en jours ouvrés */
   var DELAI={
     fr:{creme:{tot:[8,14]}, blanc:{fab:[3,5],liv:[2,2]}},
     om1:{creme:{tot:[12,19]}, blanc:{fab:[3,5],liv:[3,8]}}, om2:{creme:{tot:[12,19]}, blanc:{fab:[3,5],liv:[3,8]}},
     af:{creme:{fab:[3,5],liv:[3,8]}, blanc:{fab:[3,5],liv:[3,8]}}
   };
-  var NOM={fr:'France métropolitaine',om1:'Antilles, Guyane, Réunion, Mayotte',om2:'Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna',af:'Afrique',ww:''};
+  var NOM={fr:'France hexagonale',om1:'Antilles, Guyane, Réunion, Mayotte',om2:'Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna',af:'Afrique',ww:''};
   function eur(n){return n.toFixed(2).replace('.',',')+' €';}
   function $(s){return document.querySelector(s);}
   function val(n){var r=document.querySelector('input[name="'+n+'"]:checked');return r?r.value:null;}
@@ -153,15 +159,15 @@
   function maj(){
     var z=val('zone'), ww=z==='ww', liv;
     /* papiers disponibles selon la destination */
-    var okC= z==='fr'||z==='af'||z==='om1'||z==='om2', okB= !ww;
+    var okC= z==='fr', okB= !ww; /* crème réservé à la France (voir _regles.js) */
     var lc=$('[data-pap-l="creme"]'), ic=lc.querySelector('input'); ic.disabled=!okC; lc.classList.toggle('is-off',!okC);
-    $('[data-pap-s="creme"]').textContent= okC ? 'La version signature de la Maison' : 'Pas encore disponible vers cette destination';
+    $('[data-pap-s="creme"]').innerHTML= okC ? 'La version signature de la Maison' : 'Livraison non disponible vers cette destination. <a href="contact.html">Contactez-nous</a>';
     if(!okC && val('pap')==='creme') set('pap','blanc');
     var p=val('pap'), q=+val('qte');
     /* Afrique : papier blanc à partir de 2 exemplaires */
     var l1=$('[data-q-l="1"]'), i1=l1.querySelector('input'), min2=(z==='af'&&p==='blanc');
     /* Pacifique : papier crème à partir de 3 exemplaires */
-    var min3=(z==='om2'&&p==='creme'), l2=$('[data-q-l="2"]'), i2=l2.querySelector('input');
+    var min3=false, l2=$('[data-q-l="2"]'), i2=l2.querySelector('input');
     i1.disabled=min2||min3; l1.classList.toggle('is-off',min2||min3);
     i2.disabled=min3; l2.classList.toggle('is-off',min3);
     if(min2 && q===1){ set('qte','2'); q=2; }
@@ -171,19 +177,19 @@
     /* conseils papier */
     var h=$('[data-pap-hint]'), t='';
     var cremeTard= (z==='fr'||z==='om1') && apresNoel(eta(z,'creme'));
-    if((z==='fr'||z==='om1') && p==='creme' && cremeTard) t= apresNoel(eta(z,'blanc')) ? 'Petit mot du Soleil ☀️ 🎄 Commandé aujourd’hui, le papier crème risque d’arriver juste après le sapin.' : 'Petit mot du Soleil ☀️ 🎄 Commandé aujourd’hui, le papier crème risque d’arriver juste après le sapin. Le papier blanc, lui, arrive à temps pour Noël. <a href="#" data-to-blanc>Passer en papier blanc</a>';
+    if(z==='om1' && p==='creme' && ENOFFRE) t=(cremeTard?'Petit mot du Soleil ☀️ Commandé aujourd’hui, le papier crème risque d’arriver juste après le sapin. ':'')+'🎄 Offre de Noël : livraison à 5,00 € en papier blanc, et il arrive plus vite. <a href="#" data-to-blanc>Passer en papier blanc</a>';
+    else if((z==='fr'||z==='om1') && p==='creme' && cremeTard) t= apresNoel(eta(z,'blanc')) ? 'Petit mot du Soleil ☀️ 🎄 Commandé aujourd’hui, le papier crème risque d’arriver juste après le sapin.' : 'Petit mot du Soleil ☀️ 🎄 Commandé aujourd’hui, le papier crème risque d’arriver juste après le sapin. Le papier blanc, lui, arrive à temps pour Noël. <a href="#" data-to-blanc>Passer en papier blanc</a>';
     else if(z==='fr' && p==='blanc' && !cremeTard) t='Notre conseil : la version Signature, sur papier crème, au même prix. <a href="#" data-to-creme>Passer en papier crème</a>';
-    else if(z==='om1' && p==='blanc' && !cremeTard) t='Notre conseil : la version Signature, sur papier crème, au même prix. <a href="#" data-to-creme>Passer en papier crème</a>';
-    else if(z==='om2' && p==='blanc') t='La version Signature, sur papier crème, est aussi disponible vers le Pacifique à partir de 3 exemplaires. <a href="#" data-to-creme>Passer en papier crème</a>';
-    else if(z==='om2' && p==='creme') t='Vers le Pacifique, le papier crème se commande à partir de 3 exemplaires.';
+    else if(z==='om1' && p==='blanc' && NOEL) t='🎄 Pour Noël : livraison à 5,00 € vers l’Outre-mer.';
+    else if(z!=='fr' && z!=='ww') t='Hors de France hexagonale, l’édition premium est imprimée en papier blanc.';
     else if(z==='af' && p==='blanc') t='Le papier blanc vers l’Afrique se commande à partir de 2 exemplaires.';
     h.innerHTML=t; h.hidden=!t;
     var tc=h.querySelector('[data-to-creme]'); if(tc) tc.onclick=function(e){e.preventDefault(); set('pap','creme'); maj();};
     var tb=h.querySelector('[data-to-blanc]'); if(tb) tb.onclick=function(e){e.preventDefault(); set('pap','blanc'); maj();};
     /* packs : prix des livres + livraison pour cette quantité */
-    [1,2,3,4,5].forEach(function(k){$('[data-pk="'+k+'"]').textContent= liv==null?'':eur(PRIX*k)+' + livraison '+eur(LV(z,k));});
+    [1,2,3,4,5].forEach(function(k){$('[data-pk="'+k+'"]').textContent= liv==null?'':eur(PRIX*k)+' + livraison '+fl(LV(z,k));});
     [2,3,4,5].forEach(function(k){var b=$('[data-badge="'+k+'"]'); b.textContent= (liv==null||LV(z,k)!==LV(z,1))?'':'Même livraison'; b.hidden=!b.textContent;});
-    var up=$('[data-upsell]'); var lv2=LV(z,q+1); up.textContent=(q<3 && liv!=null)?(lv2===liv?'Ajoutez un livre à offrir : la livraison reste à '+eur(liv)+'.':'Ajoutez un livre à offrir : '+eur(lv2)+' de livraison pour toute la commande.'):''; up.hidden=!up.textContent;
+    var up=$('[data-upsell]'); var lv2=LV(z,q+1); up.textContent=(q<3 && liv!=null)?(lv2===liv?'Ajoutez un livre à offrir : la livraison reste à '+fl(liv)+'.':'Ajoutez un livre à offrir : livraison à '+fl(lv2)+' pour toute la commande.'):''; if(NOEL&&up.textContent) up.textContent='🎄 '+up.textContent; up.hidden=!up.textContent;
     var m=$('[data-msg]'); m.textContent= ww?'Nous livrons les autres pays sur demande. Indiquez-nous votre pays, votre ville et le nombre d’exemplaires : nous revenons vers vous sous 48 h avec un prix et un délai.':''; m.hidden=!ww;
     $('[data-l-livres]').textContent=q+(q>1?' livres':' livre')+(p==='creme'?' · papier crème':' · papier blanc');
     $('[data-v-livres]').textContent=eur(PRIX*q);
