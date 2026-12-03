@@ -1,12 +1,15 @@
+const { ZONES } = require("./_regles");
+const { stripe, noterSuivi, numeroCommande } = require("./_suivi");
 // Reçoit la confirmation de paiement de Stripe, puis :
 //  - papier crème  → crée automatiquement l'impression chez Lulu (API Print Jobs)
 //  - papier blanc  → vous envoie la commande à passer à la main sur TheBookEdition
 // Dans les deux cas, la commande est enregistrée dans le formulaire Netlify « commandes »
-// (vous recevez l'e-mail de notification de Netlify Forms).
+// (vous recevez l'e-mail de notification de Netlify Forms), et son suivi est rangé
+// sur le paiement Stripe pour la page privée « Mes commandes » (voir _suivi.js).
 // Variables d'environnement Netlify :
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
 //   LULU_CLIENT_KEY, LULU_CLIENT_SECRET, LULU_API_BASE (https://api.sandbox.lulu.com pour les tests),
-//   LULU_POD_PACKAGE_ID, LULU_INTERIOR_URL, LULU_COVER_URL, LULU_SHIPPING_LEVEL (MAIL par défaut),
+//   LULU_POD_PACKAGE_ID, LULU_INTERIOR_URL, LULU_COVER_URL (facultatifs : par défaut, les PDF du dossier /impression/ du site), LULU_SHIPPING_LEVEL (MAIL par défaut),
 //   CONTACT_EMAIL, SITE_URL
 const crypto = require("crypto");
 
@@ -24,20 +27,34 @@ exports.handler = async (event) => {
   const a = adr.address || {};
   const c = s.customer_details || {};
   const qte = Number(m.quantite || 1);
+  const pi = typeof s.payment_intent === "string" ? s.payment_intent : (s.payment_intent && s.payment_intent.id) || "";
+
+  // Stripe peut renvoyer le même avis plusieurs fois : si la commande est déjà notée, on ne refait rien
+  // (sinon Lulu imprimerait deux fois). En cas de souci de lecture, on continue comme avant.
+  if (pi) {
+    try { const p = await stripe("/v1/payment_intents/" + pi); if (p.metadata && p.metadata.numero) return { statusCode: 200, body: "déjà traitée" }; }
+    catch (e) { console.error("Lecture du paiement", e.message); }
+  }
+
+  const numero = numeroCommande(s.id);
+  // On marque tout de suite le paiement (avant Lulu) pour bloquer un éventuel doublon d'avis Stripe.
+  if (pi) { try { await noterSuivi(pi, { numero, suivi_statut: "en_cours" }); } catch (e) { console.error("Suivi Stripe", e.message); } }
   const resume = {
-    commande: s.id, date: new Date().toISOString(), papier: m.papier, imprimeur: m.imprimeur, quantite: qte, zone: m.zone,
+    numero, commande: s.id, date: new Date().toISOString(), papier: m.papier, imprimeur: m.imprimeur, quantite: qte, zone: m.zone,
     montant: (s.amount_total / 100).toFixed(2) + " €",
     nom: adr.name || c.name || "", email: c.email || "", telephone: c.phone || "",
     adresse: [a.line1, a.line2, a.postal_code + " " + a.city, a.state, a.country].filter(Boolean).join(", "),
   };
 
-  let statut = "";
+  let statut = "", suivi = { numero };
   if (m.papier === "creme") {
-    try { const job = await lulu(resume, adr, c); statut = "Lulu : impression créée (n° " + job.id + ")"; }
-    catch (e) { statut = "⚠️ Lulu : échec, à passer à la main (" + e.message + ")"; console.error(e); }
+    try { const job = await lulu(resume, adr, c); statut = "Lulu : impression créée (n° " + job.id + ")"; suivi.lulu_job = job.id; suivi.suivi_statut = "lulu"; }
+    catch (e) { statut = "⚠️ Lulu : échec, à passer à la main (" + e.message + ")"; suivi.suivi_statut = "lulu_echec"; console.error(e); }
   } else {
     statut = "À commander à la main sur TheBookEdition";
+    suivi.suivi_statut = "a_commander";
   }
+  if (pi) { try { await noterSuivi(pi, suivi); } catch (e) { console.error("Suivi Stripe", e.message); } }
   await noter({ ...resume, statut });
   return { statusCode: 200, body: "ok" };
 };
@@ -64,16 +81,16 @@ async function lulu(resume, adr, c) {
   const r = await fetch(base + "/print-jobs/", {
     method: "POST", headers: { Authorization: "Bearer " + access_token, "Content-Type": "application/json" },
     body: JSON.stringify({
-      external_id: resume.commande,
+      external_id: resume.numero, // n° court AK-… : s'affiche sur le bordereau si l'option Lulu « my Order IDs » est cochée
       contact_email: process.env.CONTACT_EMAIL,
-      shipping_level: process.env.LULU_SHIPPING_LEVEL || "MAIL",
+      shipping_level: (ZONES[resume.zone] && ZONES[resume.zone].lulu) || process.env.LULU_SHIPPING_LEVEL || "MAIL", // Pacifique : seul le Priority Mail existe chez Lulu
       line_items: [{
         title: "Je Grandis · édition premium",
         quantity: resume.quantite,
         printable_normalization: {
           pod_package_id: process.env.LULU_POD_PACKAGE_ID,
-          interior: { source_url: process.env.LULU_INTERIOR_URL },
-          cover: { source_url: process.env.LULU_COVER_URL },
+          interior: { source_url: process.env.LULU_INTERIOR_URL || (process.env.SITE_URL + "/impression/l4hfNhzb4kTigJx4PbHHGmN8/JeGrandis_Premium_interieur_68p.pdf") },
+          cover: { source_url: process.env.LULU_COVER_URL || (process.env.SITE_URL + "/impression/l4hfNhzb4kTigJx4PbHHGmN8/JeGrandis_Premium_couverture_V12.pdf") },
         },
       }],
       shipping_address: {

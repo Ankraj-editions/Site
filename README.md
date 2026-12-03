@@ -116,6 +116,7 @@ dans `je-grandis.html` (en remplaçant PRIX-ICI par le prix, au format 00.00), �
 2. Ajouter le lien dans `commun/haut.html` (menu) et `commun/bas.html` (pied), puis lancer `outils/maj-commun.py`.
 3. Ajouter l'adresse dans `sitemap.xml`.
 4. Pour le paiement, ajouter un lien Stripe dans `config.js` (copier une ligne existante) et le relier au bouton (`data-buy`) : c'est la seule étape où un développeur peut être utile.
+5. Pour un livre vendu par le paiement en ligne (Stripe + Lulu), il faut aussi un prix Stripe, ses fichiers d'impression et une règle dans `netlify/functions/` : à confier à une IA ou un développeur avec ce fichier.
 
 ### Formulaires (contact, newsletter, « me prévenir »)
 Ils passent par **Netlify Forms** (`formContact: 'netlify'`, `formNewsletter: 'netlify'` dans `config.js`) :
@@ -168,7 +169,47 @@ Deux fonctions Netlify, dans `netlify/functions/` :
 Variables à saisir dans Netlify (Site configuration → Environment variables), jamais dans le code :
 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_CREME`, `STRIPE_PRICE_BLANC`, `SITE_URL`, `CONTACT_EMAIL`,
 `LULU_CLIENT_KEY`, `LULU_CLIENT_SECRET`, `LULU_API_BASE` (sandbox : https://api.sandbox.lulu.com, production : https://api.lulu.com),
-`LULU_POD_PACKAGE_ID`, `LULU_INTERIOR_URL`, `LULU_COVER_URL`, `LULU_SHIPPING_LEVEL` (MAIL).
+`LULU_POD_PACKAGE_ID`, `LULU_SHIPPING_LEVEL` (MAIL). `LULU_INTERIOR_URL` / `LULU_COVER_URL` sont facultatives (voir plus bas).
 
 Webhook Stripe à créer vers `https://ankrajlamaison.com/.netlify/functions/stripe-webhook`, événement `checkout.session.completed`.
 Activer ensuite `paiementEnLigne: true` dans `assets/js/config.js`.
+
+## Mises à jour V28 (3/12/2026)
+
+**Règles de commande** — toutes dans `netlify/functions/_regles.js` (le serveur revérifie tout) et reprises pour l'affichage dans `commande.html` (`LIV`, `DELAI`) :
+
+| Zone | Livraison | Papier crème (Lulu) | Papier blanc (TheBookEdition) |
+|---|---|---|---|
+| `fr` France (et Monaco) | 3,90 € (1 livre) · 4,90 € (2-3) · 5,90 € (4-5) | dès 1 livre, 8 à 14 jours ouvrés | dès 1 livre, 5 à 7 jours |
+| `om1` Antilles, Guyane, Réunion, Mayotte | 8,90 € | dès 1 livre, 12 à 19 jours ouvrés | 6 à 13 jours |
+| `om2` Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna | 9,50 € | dès 3 livres (`minCreme: 3`), envoi Lulu `PRIORITY_MAIL` | dès 1 livre |
+| `af` Sénégal, Cameroun, Côte d’Ivoire, Bénin, Congo | 12,90 € | dès 1 livre, 6 à 13 jours | dès 2 livres (`minBlanc: 2`), 6 à 13 jours |
+
+- **1 à 5 livres par commande** (4 et 5 derrière le bouton « + 4 ou 5 livres »). Au-delà : formulaire « commande-groupee ».
+- **Klarna** (paiement en plusieurs fois) proposé partout dès **30 €** livraison comprise (`KLARNA_MIN` dans `commande.js`). Andy est payé en une fois par Stripe.
+- France : prix selon le nombre de livres (tableau dans `_regles.js`, `LIV.fr` dans `commande.html`).
+- Mention temporaire : `<span data-jusqu="AAAA-MM-JJ">` disparaît seule le lendemain de la date (ex. « hors frais éventuels » de l'édition standard, jusqu'au 10/12/2026).
+- Changer un prix de livraison : modifier `_regles.js` **et** `LIV` dans `commande.html`, puis `livraison.html`, `cgv.html` et la FAQ de `je-grandis.html`.
+
+**Fichiers d'impression Lulu** : dans `impression/<code secret>/` (intérieur 68 pages + couverture). Le webhook les envoie à Lulu automatiquement (`SITE_URL` + ce chemin) si `LULU_INTERIOR_URL` / `LULU_COVER_URL` sont vides. Le dossier est exclu de Google (`robots.txt`, en-tête `noindex` dans `netlify.toml`). Nouveau fichier = garder le même nom ou changer le chemin dans `stripe-webhook.js`.
+
+**Fiche produit** : section « La version complète. » (`.prm` dans `livre.css`), visuels 4:5 dans `img/fiche/`, page wax ajoutée au feuilleteur. Pied de page : moyens de paiement (`.ft__pay`).
+
+## Page privée « Mes commandes » (V28)
+
+Adresse : `https://ankrajlamaison.com/mes-commandes` (absente du menu, du plan du site et de Google).
+- Toutes les commandes payées, les plus récentes en haut, filtre « À traiter / Toutes ».
+- **Lulu (papier crème)** : statut et n° de colis mis à jour tout seuls à chaque ouverture de la page.
+- **TheBookEdition (papier blanc)** : bouton « Copier » l'adresse, puis choisir le statut (commandée, expédiée, livrée) et coller le n° de colis → « Enregistrer ».
+- **Exporter (Excel)** : fichier `.csv` qui s'ouvre dans Excel.
+
+Fonctionnement (pas de base de données) : chaque commande est un paiement Stripe. Le suivi (n° AK-…, statut, n° Lulu, colis, note) est rangé dans les metadata du paiement.
+Fichiers : `mes-commandes.html`, `assets/js/mes-commandes.js`, `assets/css/mes-commandes.css`, `netlify/functions/mes-commandes.js`, `netlify/functions/_suivi.js`.
+
+À régler une fois :
+1. Netlify › variables : `ADMIN_MOT_DE_PASSE` (secret, au moins 10 caractères). Sans elle, la page reste fermée.
+2. Stripe › clé restreinte du site : ajouter le droit **PaymentIntents : écriture**. Sans lui, les commandes passent quand même (copie dans Netlify Forms), mais la page ne peut pas enregistrer le suivi.
+3. Lulu › Developer Portal › Packing Slip : cocher « use my Order and Line Item IDs » pour que le bordereau affiche le n° AK-….
+
+Chaque commande a un n° court `AK-AAMMJJ-XXXX` (date + fin du n° Stripe), envoyé à Lulu comme `external_id`. Un avis Stripe reçu deux fois n'imprime pas deux fois.
+Test complet sans toucher à rien de réel (faux Stripe, faux Lulu) : `node outils/test-commandes.js` (ajouter `serve` pour voir la page sur http://127.0.0.1:4568/mes-commandes).

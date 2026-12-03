@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /impression/
+Disallow: /mes-commandes
 
 Sitemap: https://ankrajlamaison.com/sitemap.xml

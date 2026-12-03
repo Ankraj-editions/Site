@@ -617,3 +617,12 @@
   document.querySelectorAll('input[name="ed"]').forEach(function (r) { r.addEventListener("change", maj); });
   maj();
 })();
+
+/* Mentions temporaires : <span data-jusqu="AAAA-MM-JJ">…</span> disparaît le lendemain de cette date.
+   Ex. « (hors frais éventuels) » sous l'édition standard jusqu'au changement de prix KDP. */
+(function () {
+  var auj = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll("[data-jusqu]").forEach(function (el) {
+    if (auj > el.getAttribute("data-jusqu")) el.remove();
+  });
+})();

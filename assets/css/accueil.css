@@ -3122,5 +3122,6 @@ div.akh-in {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   background: url("../../img/tampon.png") center / contain no-repeat;
+  mix-blend-mode: multiply;
   pointer-events: none;
 }

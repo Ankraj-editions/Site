@@ -43,14 +43,14 @@
 <div class="cmd__in">
  <p class="cmd__step">Étape 1 sur 2 · <span>Livraison</span> → Paiement sécurisé</p>
  <h1 class="cmd__h">Votre commande</h1>
- <div class="cmd__prod"><img src="img/cover.jpg" alt="" width="72" height="102"><div><b>« Je Grandis » · édition premium</b><span>A4 · 68 pages · couverture mate · +35 dessins et activités</span><span class="cmd__pu">24,90 € l’exemplaire</span></div></div>
+ <div class="cmd__prod"><img src="img/cover.jpg" alt="" width="72" height="102"><div><b>« Je Grandis » · édition premium</b><span>A4 · couverture mate · +30 dessins et activités</span><span class="cmd__pu">24,90 € l’exemplaire</span></div></div>
 
  <fieldset class="cmd__f"><legend>Où livrer ?</legend>
   <div class="cmd__opts" data-zones>
    <label><input type="radio" name="zone" value="fr" checked><span>France métropolitaine</span></label>
    <label><input type="radio" name="zone" value="om1"><span>Antilles, Guyane, Réunion, Mayotte</span></label>
    <label><input type="radio" name="zone" value="om2"><span>Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna</span></label>
-   <label><input type="radio" name="zone" value="af"><span>Sénégal, Cameroun, Côte d’Ivoire, Bénin</span></label>
+   <label><input type="radio" name="zone" value="af"><span>Sénégal, Cameroun, Côte d’Ivoire, Bénin, Congo</span></label>
    <label><input type="radio" name="zone" value="ww"><span>Autre pays</span></label>
   </div>
  </fieldset>
@@ -69,8 +69,13 @@
    <label data-q-l="2"><input type="radio" name="qte" value="2"><span><b>2 livres</b><small data-pk="2"></small></span><em data-badge="2"></em></label>
    <label data-q-l="3"><input type="radio" name="qte" value="3"><span><b>3 livres</b><small data-pk="3"></small></span><em data-badge="3"></em></label>
   </div>
+  <div class="cmd__packs cmd__packs--more" data-more hidden>
+   <label data-q-l="4"><input type="radio" name="qte" value="4"><span><b>4 livres</b><small data-pk="4"></small></span><em data-badge="4"></em></label>
+   <label data-q-l="5"><input type="radio" name="qte" value="5"><span><b>5 livres</b><small data-pk="5"></small></span><em data-badge="5"></em></label>
+  </div>
+  <p class="cmd__plus" data-more-btn><button type="button" class="cmd__lien" data-show-more>+ 4 ou 5 livres</button></p>
   <p class="cmd__hint" data-upsell></p>
-  <p class="cmd__plus"><a href="#grp-t" data-plus>Plus de 3 exemplaires (école, association, famille) ? Demandez un prix</a></p>
+  <p class="cmd__plus"><a href="#grp-t" data-plus>Plus de 5 exemplaires (école, association, famille) ? Demandez un prix</a></p>
  </fieldset>
 
  <div class="cmd__msg" data-msg hidden></div>
@@ -90,8 +95,8 @@
  <section class="cmd__recap" aria-label="Récapitulatif">
   <dl>
    <div><dt data-l-livres>1 livre</dt><dd data-v-livres>24,90 €</dd></div>
-   <div><dt>Livraison</dt><dd data-v-liv>4,90 €</dd></div>
-   <div class="cmd__tot"><dt>Total</dt><dd data-v-tot>29,80 €</dd></div>
+   <div><dt>Livraison</dt><dd data-v-liv>3,90 €</dd></div>
+   <div class="cmd__tot"><dt>Total</dt><dd data-v-tot>28,80 €</dd></div>
   </dl>
   <a class="btn btn--terre cmd__go" href="#" data-go>Continuer vers le paiement</a>
   <p class="cmd__sous">Vous saisirez l’adresse à l’étape suivante, sur la page de paiement sécurisé. Aucun frais ajouté ensuite.</p>
@@ -115,19 +120,20 @@
    <p class="cmd__sous">Vous préférez un e-mail ? <a href="#" data-mailto>Écrivez-nous directement</a>.</p>
   </form>
  </section>
- <form name="commandes" data-netlify="true" hidden><input name="commande"><input name="date"><input name="papier"><input name="imprimeur"><input name="quantite"><input name="zone"><input name="montant"><input name="nom"><input name="email"><input name="telephone"><input name="adresse"><input name="statut"></form>
+ <form name="commandes" data-netlify="true" hidden><input name="numero"><input name="commande"><input name="date"><input name="papier"><input name="imprimeur"><input name="quantite"><input name="zone"><input name="montant"><input name="nom"><input name="email"><input name="telephone"><input name="adresse"><input name="statut"></form>
  <p class="cmd__back"><a href="je-grandis.html">← Retour au livre</a> · <a href="livraison.html">Tout savoir sur la livraison</a></p>
 </div>
 <script>
 (function(){
-  /* Livraison facturée au client : un prix par commande, quel que soit le nombre de livres (1 à 3).
+  /* Livraison facturée au client : un prix par commande. France : selon le nombre de livres (LV) ; ailleurs : prix fixe de 1 à 5 livres.
      Papier crème = Lulu (commande automatique). Papier blanc = TheBookEdition (commande passée à la main). */
   var PRIX=24.90;
-  var LIV={fr:4.90, om1:8.90, om2:9.50, af:16.90};
+  var LIV={fr:[3.90,4.90,4.90,5.90,5.90], om1:8.90, om2:9.50, af:12.90}; /* mêmes prix que netlify/functions/_regles.js */
+  function LV(z,k){var l=LIV[z]; return l==null?null:(l.length?l[k-1]:l);}
   /* Délais : [fabrication min, max (jours ouvrés)], [livraison min, max (jours ouvrables)] ou total en jours ouvrés */
   var DELAI={
     fr:{creme:{tot:[8,14]}, blanc:{fab:[3,5],liv:[2,2]}},
-    om1:{blanc:{fab:[3,5],liv:[3,8]}}, om2:{blanc:{fab:[3,5],liv:[3,8]}},
+    om1:{creme:{tot:[12,19]}, blanc:{fab:[3,5],liv:[3,8]}}, om2:{creme:{tot:[12,19]}, blanc:{fab:[3,5],liv:[3,8]}},
     af:{creme:{fab:[3,5],liv:[3,8]}, blanc:{fab:[3,5],liv:[3,8]}}
   };
   var NOM={fr:'France métropolitaine',om1:'Antilles, Guyane, Réunion, Mayotte',om2:'Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna',af:'Afrique',ww:''};
@@ -145,33 +151,39 @@
   function apresNoel(e){var now=new Date(), noel=new Date(now.getFullYear(),11,24,23,59);
     return !!(e && now.getMonth()===11 && now.getDate()<25 && e[1]>noel);}
   function maj(){
-    var z=val('zone'), ww=z==='ww', liv=LIV[z];
+    var z=val('zone'), ww=z==='ww', liv;
     /* papiers disponibles selon la destination */
-    var okC= z==='fr'||z==='af', okB= !ww;
+    var okC= z==='fr'||z==='af'||z==='om1'||z==='om2', okB= !ww;
     var lc=$('[data-pap-l="creme"]'), ic=lc.querySelector('input'); ic.disabled=!okC; lc.classList.toggle('is-off',!okC);
     $('[data-pap-s="creme"]').textContent= okC ? 'La version signature de la Maison' : 'Pas encore disponible vers cette destination';
     if(!okC && val('pap')==='creme') set('pap','blanc');
     var p=val('pap'), q=+val('qte');
     /* Afrique : papier blanc à partir de 2 exemplaires */
     var l1=$('[data-q-l="1"]'), i1=l1.querySelector('input'), min2=(z==='af'&&p==='blanc');
-    i1.disabled=min2; l1.classList.toggle('is-off',min2);
+    /* Pacifique : papier crème à partir de 3 exemplaires */
+    var min3=(z==='om2'&&p==='creme'), l2=$('[data-q-l="2"]'), i2=l2.querySelector('input');
+    i1.disabled=min2||min3; l1.classList.toggle('is-off',min2||min3);
+    i2.disabled=min3; l2.classList.toggle('is-off',min3);
     if(min2 && q===1){ set('qte','2'); q=2; }
+    if(min3 && q<3){ set('qte','3'); q=3; }
+    liv=LV(z,q);
     $('[data-pap-bloc]').hidden=ww; $('[data-qte-bloc]').hidden=ww; $('.cmd__recap dl').hidden=ww; $('.cmd__pod').hidden=ww;
     /* conseils papier */
     var h=$('[data-pap-hint]'), t='';
-    var cremeTard= z==='fr' && apresNoel(eta('fr','creme'));
-    if(z==='fr' && p==='creme' && cremeTard) t='Petit mot du Soleil ☀️ Commandé aujourd’hui, le papier crème risque d’arriver juste après le sapin. Le papier blanc, lui, arrive à temps pour Noël. <a href="#" data-to-blanc>Passer en papier blanc</a>';
+    var cremeTard= (z==='fr'||z==='om1') && apresNoel(eta(z,'creme'));
+    if((z==='fr'||z==='om1') && p==='creme' && cremeTard) t= apresNoel(eta(z,'blanc')) ? 'Petit mot du Soleil ☀️ 🎄 Commandé aujourd’hui, le papier crème risque d’arriver juste après le sapin.' : 'Petit mot du Soleil ☀️ 🎄 Commandé aujourd’hui, le papier crème risque d’arriver juste après le sapin. Le papier blanc, lui, arrive à temps pour Noël. <a href="#" data-to-blanc>Passer en papier blanc</a>';
     else if(z==='fr' && p==='blanc' && !cremeTard) t='Notre conseil : la version Signature, sur papier crème, au même prix. <a href="#" data-to-creme>Passer en papier crème</a>';
-    else if(z==='om1'||z==='om2') t='Vers l’Outre-mer, nous imprimons pour l’instant sur papier blanc : même contenu, même couverture mate.';
-    else if(z==='af' && p==='creme' && q>=2) t='Pour un envoi de plusieurs livres vers l’Afrique, nous vous conseillons le papier blanc. <a href="#" data-to-blanc>Choisir le papier blanc</a>';
+    else if(z==='om1' && p==='blanc' && !cremeTard) t='Notre conseil : la version Signature, sur papier crème, au même prix. <a href="#" data-to-creme>Passer en papier crème</a>';
+    else if(z==='om2' && p==='blanc') t='La version Signature, sur papier crème, est aussi disponible vers le Pacifique à partir de 3 exemplaires. <a href="#" data-to-creme>Passer en papier crème</a>';
+    else if(z==='om2' && p==='creme') t='Vers le Pacifique, le papier crème se commande à partir de 3 exemplaires.';
     else if(z==='af' && p==='blanc') t='Le papier blanc vers l’Afrique se commande à partir de 2 exemplaires.';
     h.innerHTML=t; h.hidden=!t;
     var tc=h.querySelector('[data-to-creme]'); if(tc) tc.onclick=function(e){e.preventDefault(); set('pap','creme'); maj();};
     var tb=h.querySelector('[data-to-blanc]'); if(tb) tb.onclick=function(e){e.preventDefault(); set('pap','blanc'); maj();};
-    /* packs : la livraison ne change pas avec le nombre de livres */
-    [1,2,3].forEach(function(k){$('[data-pk="'+k+'"]').textContent= liv==null?'':eur(PRIX*k)+' + livraison '+eur(liv);});
-    [2,3].forEach(function(k){var b=$('[data-badge="'+k+'"]'); b.textContent= liv==null?'':'Même livraison'; b.hidden=!b.textContent;});
-    var up=$('[data-upsell]'); up.textContent=(q<3 && liv!=null && !(min2&&q===2&&false))?'Ajoutez un livre à offrir : la livraison reste à '+eur(liv)+'.':''; up.hidden=!up.textContent;
+    /* packs : prix des livres + livraison pour cette quantité */
+    [1,2,3,4,5].forEach(function(k){$('[data-pk="'+k+'"]').textContent= liv==null?'':eur(PRIX*k)+' + livraison '+eur(LV(z,k));});
+    [2,3,4,5].forEach(function(k){var b=$('[data-badge="'+k+'"]'); b.textContent= (liv==null||LV(z,k)!==LV(z,1))?'':'Même livraison'; b.hidden=!b.textContent;});
+    var up=$('[data-upsell]'); var lv2=LV(z,q+1); up.textContent=(q<3 && liv!=null)?(lv2===liv?'Ajoutez un livre à offrir : la livraison reste à '+eur(liv)+'.':'Ajoutez un livre à offrir : '+eur(lv2)+' de livraison pour toute la commande.'):''; up.hidden=!up.textContent;
     var m=$('[data-msg]'); m.textContent= ww?'Nous livrons les autres pays sur demande. Indiquez-nous votre pays, votre ville et le nombre d’exemplaires : nous revenons vers vous sous 48 h avec un prix et un délai.':''; m.hidden=!ww;
     $('[data-l-livres]').textContent=q+(q>1?' livres':' livre')+(p==='creme'?' · papier crème':' · papier blanc');
     $('[data-v-livres]').textContent=eur(PRIX*q);
@@ -188,14 +200,18 @@
     else if(d){a=ouvrables(ouvres(now,d.fab[0]),d.liv[0]); b=ouvrables(ouvres(now,d.fab[1]),d.liv[1]); $('[data-fab]').textContent=d.fab[0]+' à '+d.fab[1]+' jours ouvrés';}
     $('[data-eta]').textContent= a ? 'Entre le '+jour(a)+' et le '+jour(b) : 'Délai selon destination';
     var noel=new Date(now.getFullYear(),11,24,23,59), n=$('[data-noel]');
-    n.textContent= (b && now.getMonth()===11 && now.getDate()<25) ? (b<=noel ? 'Commandé aujourd’hui, il arrive avant Noël.' : 'Attention : commandé aujourd’hui, il risque d’arriver après Noël.') : '';
+    n.textContent= (b && now.getMonth()===11 && now.getDate()<25) ? (b<=noel ? '🎄 Commandé aujourd’hui, il arrive avant Noël.' : '🎄 Attention : commandé aujourd’hui, il risque d’arriver après Noël.') : '';
   }
+  /* Pacifique : on part du papier blanc, pour ne pas imposer 3 livres */
+  document.querySelectorAll('input[name="zone"]').forEach(function(r){r.addEventListener('change',function(){ if(r.value==='om2' && +val('qte')<3) set('pap','blanc'); });});
   document.querySelectorAll('input[name="zone"],input[name="qte"],input[name="pap"]').forEach(function(r){r.addEventListener('change',maj);});
   ['#g-ter','#g-qte'].forEach(function(s){var e=$(s); if(e) e.addEventListener('input',function(){e.dataset.touched=1;maj();});});
+  function showMore(){var m=$('[data-more]'); m.hidden=false; $('[data-more-btn]').hidden=true;}
+  $('[data-show-more]').addEventListener('click',function(){showMore(); var r=$('[data-q-l="4"] input'); r.focus();});
   var pl=$('[data-plus]'); if(pl) pl.addEventListener('click',function(){var g=$('[data-grp]'); g.dataset.force=1; g.hidden=false; var q=$('#g-qte'); if(q){q.value=''; q.dataset.touched=1;}});
   var qs=+(new URLSearchParams(location.search).get('q')||1);
-  if(qs>3){var g=$('[data-grp]'); g.dataset.force=1; g.hidden=false; var gq=$('#g-qte'); gq.value=qs; gq.dataset.touched=1;}
-  set('qte',Math.min(3,Math.max(1,qs)));
+  if(qs>5){var g=$('[data-grp]'); g.dataset.force=1; g.hidden=false; var gq=$('#g-qte'); gq.value=qs; gq.dataset.touched=1;}
+  if(qs>3) showMore(); set('qte',Math.min(5,Math.max(1,qs)));
   $('[data-go]').addEventListener('click',function(e){
     /* Paiement : branché au moment du lancement (Stripe). Le choix zone / papier / quantité part avec la commande. */
     e.preventDefault();
@@ -221,7 +237,7 @@
     <div><h4>Aide</h4><ul><li><a href="je-grandis.html#faq">Questions fréquentes</a></li><li><a href="contact.html">Nous écrire</a></li><li><a href="#" data-email></a></li><li><a href="#" data-ig target="_blank" rel="noopener">Instagram</a></li></ul></div>
     <div><h4>Informations</h4><ul><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="livraison.html">Livraison</a></li><li><a href="cgv.html">Conditions de vente</a></li><li><a href="confidentialite.html">Confidentialité</a></li></ul></div>
   </div>
-  <div class="ft__bottom"><span>© <span data-year>2026</span> Ankraj Éditions. Tous droits réservés.</span><span>Paiement sécurisé</span></div>
+  <div class="ft__bottom"><span>© <span data-year>2026</span> Ankraj Éditions. Tous droits réservés.</span><span class="ft__pay"><span class="ft__secure"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Paiement sécurisé par Stripe</span><span class="ft__pills" aria-label="Moyens de paiement acceptés"><span>Carte bancaire</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>Klarna dès 30 €</span></span></span></div>
 </footer>
 <button class="fab fab--contact" type="button" aria-label="Nous contacter" aria-expanded="false" aria-controls="cmenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5h16v10H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div class="cmenu" id="cmenu">

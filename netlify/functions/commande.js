@@ -1,7 +1,7 @@
 // Crée la page de paiement Stripe pour l'édition premium.
 // Variables d'environnement Netlify (jamais dans le code) :
 //   STRIPE_SECRET_KEY, STRIPE_PRICE_CREME, STRIPE_PRICE_BLANC, SITE_URL
-const { ZONES, IMPRIMEUR, valider } = require("./_regles");
+const { ZONES, IMPRIMEUR, valider, fraisLivraison } = require("./_regles");
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return { statusCode: 405, body: "Méthode non autorisée" };
@@ -13,6 +13,7 @@ exports.handler = async (event) => {
   const price = papier === "creme" ? process.env.STRIPE_PRICE_CREME : process.env.STRIPE_PRICE_BLANC;
   const site = process.env.SITE_URL || "https://ankrajlamaison.com";
   const [dmin, dmax] = z.delai[papier];
+  const livraison = fraisLivraison(z, qte);
 
   const p = new URLSearchParams();
   p.set("mode", "payment");
@@ -22,12 +23,15 @@ exports.handler = async (event) => {
   z.pays.forEach((c, i) => p.set(`shipping_address_collection[allowed_countries][${i}]`, c));
   p.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
   p.set("shipping_options[0][shipping_rate_data][display_name]", "Livraison suivie · " + z.nom);
-  p.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(z.livraison));
+  p.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(livraison));
   p.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "eur");
   p.set("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]", "business_day");
   p.set("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]", String(dmin));
   p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]", "business_day");
   p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]", String(dmax));
+  // Klarna (paiement en plusieurs fois) : partout, à partir de 30 € de commande, livraison comprise (choix d'Andy, 2/12/2026)
+  const PRIX_LIVRE = 2490, KLARNA_MIN = 3000;
+  if (PRIX_LIVRE * qte + livraison < KLARNA_MIN) p.set("excluded_payment_method_types[0]", "klarna");
   p.set("phone_number_collection[enabled]", "true"); // le transporteur demande un téléphone
   for (const [k, v] of Object.entries({ zone: d.zone, papier, quantite: String(qte), imprimeur: IMPRIMEUR[papier] })) {
     p.set(`metadata[${k}]`, v);

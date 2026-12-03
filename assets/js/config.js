@@ -8,14 +8,14 @@ window.AK = {
   //   false = avant la sortie : tous les boutons d'achat deviennent « Me prévenir de la sortie »
   //           (formulaire d'inscription), le panier est masqué.
   //   true  = vente ouverte : boutons d'achat, panier et liens ci-dessous actifs.
-  venteOuverte: false,
+  venteOuverte: true,
 
   // Lien de paiement Stripe de l'édition premium (ex. 'https://buy.stripe.com/xxxx')
   stripePremium: "",
   // Paiement en ligne de l’édition premium (fonctions Netlify + Stripe). Passer à true le jour du lancement.
-  paiementEnLigne: false,
+  paiementEnLigne: true,
   // Page Amazon de l'édition standard (ex. 'https://www.amazon.fr/dp/XXXXXXXXXX')
-  amazonStandard: "",
+  amazonStandard: "https://www.amazon.fr/dp/B0HTDRJSZ7",
   // PRIX
   //   afficherPrix: false = aucun prix visible sur le site (phase « me prévenir »).
   //   afficherPrix: true  = les prix ci-dessous s'affichent partout (précommande, vente).

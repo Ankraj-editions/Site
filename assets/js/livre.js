@@ -18,11 +18,11 @@
     /* f : index survolé (nombre à virgule), -1 = au repos */
     var w = pages[0].offsetWidth,
       mob = window.innerWidth < 750,
-      step = w * (mob ? 0.15 : 0.22),
+      step = w * (mob ? 0.23 : 0.3),
       tot = step * (n - 1),
       mid = (n - 1) / 2,
       c = f < 0 ? 0 : 1 - Math.abs(f - mid) / (mid || 1),
-      gap = w * ((mob ? 0.14 : 0.16) + c * (mob ? 0.16 : 0.26));
+      gap = w * ((mob ? 0.3 : 0.34) + c * (mob ? 0.12 : 0.22));
     pages.forEach(function (p, i) {
       var d = f < 0 ? 99 : i - f,
         near = Math.max(0, 1 - Math.abs(d)),
@@ -37,7 +37,7 @@
       var x = -tot / 2 - w / 2 + i * step + push,
         z = -i * (mob ? 14 : 22),
         y = -w * 0.7 - near * w * 0.13,
-        ry = -34,
+        ry = -24,
         rz = 0;
       p.style.transform =
         "translate3d(" +

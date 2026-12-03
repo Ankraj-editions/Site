@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes commandes · Ankraj</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F2E8D5">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<!-- Page privée d'Andy : suivi des commandes. Pas de lien depuis le site, pas dans le plan du site.
+     Données : netlify/functions/mes-commandes.js. Style : assets/css/mes-commandes.css. -->
+<link rel="stylesheet" href="assets/css/mes-commandes.css">
+</head>
+<body>
+<main class="mc">
+  <header class="mc__haut">
+    <img src="img/logo.png" alt="Ankraj La Maison" class="mc__logo">
+    <h1>Mes commandes</h1>
+  </header>
+
+  <!-- 1. Connexion -->
+  <form id="connexion" class="mc__connexion">
+    <label for="mdp">Mot de passe</label>
+    <input id="mdp" type="password" autocomplete="current-password" required>
+    <button class="mc__btn">Ouvrir</button>
+    <p class="mc__msg" id="msg-connexion" role="alert"></p>
+  </form>
+
+  <!-- 2. Liste (affichée après connexion) -->
+  <section id="liste" hidden>
+    <div class="mc__barre">
+      <div class="mc__filtres" role="tablist">
+        <button class="mc__filtre is-on" data-filtre="atraiter">En cours</button>
+        <button class="mc__filtre" data-filtre="toutes">Toutes</button>
+      </div>
+      <button class="mc__btn mc__btn--clair" id="actualiser">Actualiser</button>
+      <button class="mc__btn" id="exporter">Exporter (Excel)</button>
+    </div>
+    <p class="mc__resume" id="resume"></p>
+    <div id="cartes"></div>
+  </section>
+</main>
+<script src="assets/js/mes-commandes.js"></script>
+</body>
+</html>

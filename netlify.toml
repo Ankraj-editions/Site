@@ -4,3 +4,16 @@
 
 [functions]
   node_bundler = "esbuild"
+
+# Fichiers d'impression envoyés à Lulu : jamais indexés
+[[headers]]
+  for = "/impression/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Page privée de suivi des commandes : jamais indexée
+[[headers]]
+  for = "/mes-commandes*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

@@ -1989,3 +1989,19 @@ html.cart-on {
 .cmd__pap { grid-template-columns: 1fr 1fr; }
 .cmd__hint a { color: var(--terre, #8a5230); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 560px) { .cmd__pap { grid-template-columns: 1fr; } }
+
+/* V28 : moyens de paiement en pied de page */
+.ft__pay { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
+.ft__secure { display: inline-flex; align-items: center; gap: 0.6rem; }
+.ft__pills { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.ft__pills span {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid rgba(242, 232, 213, 0.22);
+  border-radius: 99px;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  color: rgba(242, 232, 213, 0.78);
+}
+/* V28 : 4 et 5 livres */
+.cmd__packs--more { grid-template-columns: repeat(2,1fr); margin-top: .8rem; }
+.cmd__lien { background: none; border: 0; padding: 0; font: inherit; color: var(--terre); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
