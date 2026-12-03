@@ -95,7 +95,9 @@ async function lulu(resume, adr, c) {
       }],
       shipping_address: {
         name: adr.name || c.name, street1: a.line1, street2: a.line2 || undefined, city: a.city,
-        postcode: a.postal_code, state_code: a.state || undefined, country_code: a.country,
+        postcode: a.postal_code, country_code: a.country,
+        // Région envoyée seulement où la poste en a besoin : en France, « IDF » (ajouté par Apple Pay) déclenche une alerte d’adresse chez Lulu.
+        state_code: ["US", "CA", "AU", "MX", "BR"].includes(a.country) ? a.state || undefined : undefined,
         phone_number: c.phone || "", email: c.email,
       },
     }),

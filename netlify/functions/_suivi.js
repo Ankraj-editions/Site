@@ -67,7 +67,7 @@ async function luluEtat(jeton, id) {
 // Statuts Lulu traduits pour la page.
 const LULU_FR = {
   CREATED: "Reçue par Lulu", UNPAID: "⚠️ Non payée chez Lulu (carte ?)", PAYMENT_IN_PROGRESS: "Paiement Lulu en cours",
-  PRODUCTION_READY: "Prête à imprimer", PRODUCTION_DELAYED: "Impression retardée", IN_PRODUCTION: "En impression",
+  PRODUCTION_READY: "Prête à imprimer", PRODUCTION_DELAYED: "En attente d’impression (délai Lulu)", IN_PRODUCTION: "En impression",
   SHIPPED: "Expédiée", REJECTED: "⚠️ Refusée par Lulu", CANCELED: "Annulée", ERROR: "⚠️ Erreur Lulu",
 };
 const LULU_FINI = ["SHIPPED", "REJECTED", "CANCELED"];
