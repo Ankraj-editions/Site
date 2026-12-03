@@ -21,7 +21,7 @@
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="ann" role="region" aria-label="Annonces">
   <a class="is-on" href="je-grandis.html" data-ann-vente>« Je Grandis » · édition premium<span class="prix-sep"> ·&nbsp;</span><span data-price="premium"></span></a>
-  <a href="livraison.html" data-ann-vente data-du="2026-12-07" data-jusqu="2026-12-24">🎄 Noël : livraison à 1 centime dès 2 livres</a>
+  <a href="livraison.html" data-ann-vente data-du="2026-12-03" data-jusqu="2026-12-24">🎄 Noël : livraison à 1 centime dès 2 livres</a>
   <a href="livraison.html" data-ann-vente data-du="2026-12-25">Livraison à 1 centime dès 2 livres</a>
   <a href="je-grandis.html#standard" data-ann-vente>« Je Grandis » · édition standard · sur Amazon</a>
   <a href="je-grandis.html" data-attente-open data-ann-attente hidden>« Je Grandis » arrive · Soyez prévenu·e</a>
@@ -132,7 +132,7 @@
   var PRIX=24.90;
   var LIV={fr:[3.90,4.90,4.90,5.90,5.90], om1:8.90, om2:9.50, af:12.90}; /* mêmes prix que netlify/functions/_regles.js */
   /* Offre de Noël : mêmes dates et prix que netlify/functions/_regles.js (OFFRE) */
-  var OFFRE={du:'2026-12-07', au:'9999-12-31', liv:{fr:[3,0.01,0.01,0.01,0.01], om1:{blanc:[5,5,5,5,5]}}};
+  var OFFRE={du:'2026-12-03', au:'9999-12-31', liv:{fr:[3,0.01,0.01,0.01,0.01], om1:{blanc:[5,5,5,5,5]}}};
   var AUJ=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}), ENOFFRE=AUJ>=OFFRE.du&&AUJ<=OFFRE.au, NOEL=ENOFFRE&&AUJ<='2026-12-24'; /* 🎄 seulement jusqu'au 24/12 */
   function LV(z,k){var o=ENOFFRE&&OFFRE.liv[z]; if(o&&!o.length) o=o[val('pap')]; var l=o||LIV[z]; return l==null?null:(l.length?l[k-1]:l);}
   function fl(l){return l===0.01?'1 centime':eur(l);}

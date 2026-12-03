@@ -10,10 +10,10 @@ const ZONES = {
   af:  { nom: "Sénégal, Cameroun, Côte d’Ivoire, Bénin, Congo", pays: ["SN", "CM", "CI", "BJ", "CG", "CD"] /* CG Congo-Brazzaville, CD RD Congo */, livraison: 1290, papiers: ["blanc"], delai: { blanc: [6, 13] }, minBlanc: 2 },
 };
 // Frais de livraison en centimes : un prix fixe, ou un prix selon le nombre de livres (tableau, index = quantité - 1).
-// Nouveaux prix de livraison à partir du 7/12/2026 (choix d'Andy, 3/12/2026), sans date de fin.
+// Nouveaux prix de livraison à partir du 3/12/2026 (choix d'Andy, 3/12/2026), sans date de fin.
 // Loi Darcos : livres neufs = au moins 3,00 € sous 35 € de commande, et jamais 0 € au-dessus (0,01 € minimum).
 // Mêmes valeurs dans commande.html (OFFRE). Prix par papier possibles : { blanc: [...] } (papier absent = prix normal).
-const OFFRE = { du: "2026-12-07", au: "9999-12-31", livraison: { fr: [300, 1, 1, 1, 1], om1: { blanc: [500, 500, 500, 500, 500] } } };
+const OFFRE = { du: "2026-12-03", au: "9999-12-31", livraison: { fr: [300, 1, 1, 1, 1], om1: { blanc: [500, 500, 500, 500, 500] } } };
 const jourParis = (d = new Date()) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }); // AAAA-MM-JJ
 // Frais de livraison en centimes pour une zone ("fr", "om1"…) et une quantité.
 function fraisLivraison(cle, qte, date, papier) {
