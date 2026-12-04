@@ -573,6 +573,25 @@
       toast.classList.remove("is-on");
     }, 2200);
   }
+  /* V33 : « Ajouter au panier » hors des fiches → choix de l'édition */
+  var dlgEd = $("#dlg-ed");
+  $$("[data-choix]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (!dlgEd || !dlgEd.showModal) return;
+      e.preventDefault();
+      var c = a.closest("[data-akc]");
+      if (c) {
+        c.classList.remove("is-on");
+        document.documentElement.classList.remove("akc-on");
+      }
+      dlgEd.showModal();
+    });
+  });
+  if (dlgEd)
+    dlgEd.addEventListener("click", function (e) {
+      if (e.target === dlgEd || e.target.closest("[data-close]") || e.target.closest("[data-add],[data-buy]"))
+        dlgEd.close();
+    });
   $$("[data-add]").forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();

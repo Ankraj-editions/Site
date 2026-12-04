@@ -3125,3 +3125,32 @@ div.akh-in {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
+
+/* V33 : choix de l'édition */
+.akh-ed__more{color:inherit;font-size:1.5rem;text-decoration:underline;text-underline-offset:.3em;opacity:.85}
+.dlg--ed .dlg__in{max-width:72rem;position:relative}
+.dlg-ed__x{position:absolute;top:1rem;right:1.4rem;background:none;border:0;font-size:3rem;line-height:1;cursor:pointer;color:inherit;width:4.4rem;height:4.4rem}
+.dlg-ed__sub{margin:.4rem 0 2rem;opacity:.8}
+.dlg-ed__grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;text-align:left}
+.dlg-ed__c{background:var(--sand);color:var(--choc);border-radius:1.6rem;padding:1.8rem;display:flex;flex-direction:column;gap:1.2rem}
+.dlg-ed__c--prem{background:var(--choc);color:var(--cream)}
+.dlg-ed__img img{width:100%;max-width:14rem;height:auto;border-radius:.4rem;box-shadow:6px 10px 20px -8px rgba(0,0,0,.5);display:block}
+.dlg-ed__c b{display:block;font-size:1.9rem;margin-bottom:.4rem}
+.dlg-ed__c small{display:block;font-size:1.4rem;line-height:1.45;opacity:.85}
+.dlg-ed__p{display:block;font-size:2.2rem;margin-top:.8rem;font-family:var(--hf)}
+.dlg-ed__c .akh-btn{text-align:center;justify-content:center;margin-top:auto}
+.dlg-ed__more{color:inherit;font-size:1.4rem;text-align:center;text-decoration:underline;text-underline-offset:.3em}
+@media (max-width:640px){
+ .dlg-ed__grid{grid-template-columns:1fr}
+ .dlg-ed__c{display:grid;grid-template-columns:8rem 1fr;align-items:start;gap:1rem 1.4rem}
+ .dlg-ed__c .akh-btn,.dlg-ed__c .dlg-ed__more{grid-column:1/-1}
+ .dlg-ed__img img{max-width:8rem}
+}
+.akh-hero__eds{margin:1.6rem 0 0;font-size:1.45rem;opacity:.9}
+.akh-hero__eds a{color:inherit;text-decoration:underline;text-underline-offset:.3em;white-space:nowrap}
+.akh-hero__eds a span{font-weight:600}
+.dlg--ed{--cream:var(--fond);--sand:var(--fond-alt);--choc:var(--encre);--sun:var(--soleil);max-width:min(94vw,72rem)}
+.dlg--ed .dlg-ed__sub{margin:.4rem 0 2rem}
+.dlg-ed__c--prem .akh-btn{background:var(--sun);color:var(--choc);border-color:var(--sun)}
+.dlg-ed__c--prem small{color:var(--cream)}
+.dlg-ed__c small{color:inherit}
