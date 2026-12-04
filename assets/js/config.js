@@ -16,6 +16,9 @@ window.AK = {
   paiementEnLigne: true,
   // Page Amazon de l'édition standard (ex. 'https://www.amazon.fr/dp/XXXXXXXXXX')
   amazonStandard: "https://www.amazon.fr/dp/B0HTDRJSZ7",
+  amazonPremium: "https://amzn.eu/d/0iY2L8E4",
+  /* true = tous les boutons du premium mènent à Amazon (plus de panier ni de Lulu) */
+  premiumSurAmazon: false,
   // PRIX
   //   afficherPrix: false = aucun prix visible sur le site (phase « me prévenir »).
   //   afficherPrix: true  = les prix ci-dessous s'affichent partout (précommande, vente).
