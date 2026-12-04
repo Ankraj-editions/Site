@@ -45,7 +45,7 @@
 <div class="cmd__in">
  <p class="cmd__step">Étape 1 sur 2 · <span>Livraison</span> → Paiement sécurisé</p>
  <h1 class="cmd__h">Votre commande</h1>
- <div class="cmd__prod"><img src="img/cover.jpg" alt="" width="72" height="102"><div><b>« Je Grandis » · édition premium</b><span>A4 · couverture mate · +30 dessins et activités</span><span class="cmd__pu">23,90 € l’exemplaire</span></div></div>
+ <div class="cmd__prod"><img src="img/cover.jpg" alt="" width="72" height="102"><div><b>« Je Grandis » · édition premium</b><span>A4 · couverture mate · +30 dessins et activités</span><span class="cmd__pu">22,90 € l’exemplaire</span></div></div>
 
  <fieldset class="cmd__f"><legend>Où livrer ?</legend>
   <div class="cmd__opts" data-zones>
@@ -96,7 +96,7 @@
 
  <section class="cmd__recap" aria-label="Récapitulatif">
   <dl>
-   <div><dt data-l-livres>1 livre</dt><dd data-v-livres>23,90 €</dd></div>
+   <div><dt data-l-livres>1 livre</dt><dd data-v-livres>22,90 €</dd></div>
    <div><dt>Livraison</dt><dd data-v-liv>3,90 €</dd></div>
    <div class="cmd__tot"><dt>Total</dt><dd data-v-tot>28,80 €</dd></div>
   </dl>
@@ -129,7 +129,7 @@
 (function(){
   /* Livraison facturée au client : un prix par commande. France : selon le nombre de livres (LV) ; ailleurs : prix fixe de 1 à 5 livres.
      Papier crème = Lulu (commande automatique). Papier blanc = TheBookEdition (commande passée à la main). */
-  var PRIX=23.90;
+  var PRIX=22.90;
   var LIV={fr:[3.90,4.90,4.90,5.90,5.90], om1:8.90, om2:9.50, af:12.90}; /* mêmes prix que netlify/functions/_regles.js */
   /* Offre de Noël : mêmes dates et prix que netlify/functions/_regles.js (OFFRE) */
   var OFFRE={du:'2026-12-03', au:'9999-12-31', liv:{fr:[3,0.01,0.01,0.01,0.01], om1:{blanc:[5,5,5,5,5]}}};

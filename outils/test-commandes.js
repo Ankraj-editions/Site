@@ -25,7 +25,7 @@ fake.listen(4567, async () => {
     STRIPE_SECRET_KEY: "rk_test_x", STRIPE_WEBHOOK_SECRET: "whsec_test", LULU_CLIENT_KEY: "k", LULU_CLIENT_SECRET: "s", LULU_POD_PACKAGE_ID: "SKU", CONTACT_EMAIL: "c@x", ADMIN_MOT_DE_PASSE: "motdepasse-test-123" });
   const wh = require(SITE + "/netlify/functions/stripe-webhook.js"), mc = require(SITE + "/netlify/functions/mes-commandes.js");
   const mk = (id, papier, zone, q) => { const pi = "pi_" + id; PI[pi] = { id: pi, metadata: {} };
-    const s = { id: "cs_live_" + id, created: Math.floor(Date.now() / 1000), payment_status: "paid", payment_intent: pi, amount_total: 2390 * q + 490,
+    const s = { id: "cs_live_" + id, created: Math.floor(Date.now() / 1000), payment_status: "paid", payment_intent: pi, amount_total: 2290 * q + 490,
       metadata: { papier, imprimeur: papier === "creme" ? "lulu" : "thebookedition", quantite: String(q), zone },
       customer_details: { email: "client@ex.fr", phone: "+33600000000", name: "Marie Test" },
       collected_information: { shipping_details: { name: "Marie Test", address: { line1: "1 rue des Fleurs", postal_code: "97200", city: "Fort-de-France", country: "MQ" } } } };
