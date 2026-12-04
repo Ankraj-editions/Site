@@ -3160,3 +3160,5 @@ div.akh-in {
 @media (min-width:900px){.akh-hero__eds{justify-content:flex-start;text-align:left}}
 .amz-note{display:block;width:100%;font-size:1.3rem;font-weight:600;opacity:.9;margin:.2rem 0 .4rem}
 .dlg-ed__c .amz-note{text-align:center}
+.gros-note{text-align:center;font-size:1.5rem;margin:3.2rem auto 0;opacity:.9}
+.gros-note a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.3em}
