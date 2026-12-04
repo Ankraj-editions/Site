@@ -30,7 +30,7 @@ exports.handler = async (event) => {
   p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]", "business_day");
   p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]", String(dmax));
   // Klarna (paiement en plusieurs fois) : partout, à partir de 30 € de commande, livraison comprise (choix d'Andy, 2/12/2026)
-  const PRIX_LIVRE = 2490, KLARNA_MIN = 3000;
+  const PRIX_LIVRE = 2390, KLARNA_MIN = 3000;
   if (PRIX_LIVRE * qte + livraison < KLARNA_MIN) p.set("excluded_payment_method_types[0]", "klarna");
   p.set("phone_number_collection[enabled]", "true"); // le transporteur demande un téléphone
   for (const [k, v] of Object.entries({ zone: d.zone, papier, quantite: String(qte), imprimeur: IMPRIMEUR[papier] })) {
