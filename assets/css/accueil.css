@@ -3151,9 +3151,10 @@ div.akh-in {
 .dlg-ed__c--prem .akh-btn{background:var(--sun);color:var(--choc);border-color:var(--sun)}
 .dlg-ed__c--prem small{color:var(--cream)}
 .dlg-ed__c small{color:inherit}
-.akh-hero__eds{margin:1.8rem 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;font-size:1.4rem}
-.akh-hero__eds span{opacity:.85;margin-right:.2rem}
+.akh-hero__eds{margin:2.4rem 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.8rem 1rem;font-size:1.4rem;text-align:center}
+.akh-hero__eds span{opacity:.85;flex-basis:100%}
 .akh-hero__eds a{color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:99px;padding:.6rem 1.4rem;min-height:3.6rem;display:inline-flex;align-items:center;opacity:.9}
 .akh-noel{display:block;width:100%;font-size:1.35rem;font-weight:600;color:var(--terra,#A0643C);margin-top:.4rem}
 .dlg-ed__c .akh-noel{margin-top:.6rem;width:auto}
 .akh-books .akh-noel{color:var(--sun,#F4B63C)}
+@media (min-width:900px){.akh-hero__eds{justify-content:flex-start;text-align:left}}
