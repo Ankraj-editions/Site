@@ -123,6 +123,7 @@
   $$("[data-buy]").forEach(function (a) {
     var kind = a.getAttribute("data-buy"),
       url = kind === "standard" ? AK.amazonStandard : "commande.html";
+    if (kind === "premium-amz") return;
     /* V18 : l'édition premium passe par l'étape « Votre commande » (destination, quantité) */
     if (kind === "premium" && !attente) {
       a.href = "commande.html";
