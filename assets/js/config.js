@@ -24,7 +24,7 @@ window.AK = {
   // Laissés vides tant que les prix sont masqués (sinon un curieux les verrait dans ce fichier).
   // Pour la précommande : écrire les prix ici, ex. "00,00 €", puis afficherPrix: true.
   prixPremium: "24,90 €",
-  prixStandard: "14,90 €",
+  prixStandard: "13,90 €",
   // Contact
   email: "contact@ankrajlamaison.com",
   instagram: "https://www.instagram.com/ankraj.lamaison",
