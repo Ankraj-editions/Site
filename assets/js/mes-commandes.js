@@ -57,7 +57,7 @@
   // Une commande est « à traiter » tant qu'elle n'est ni expédiée, ni livrée, ni annulée.
   function aTraiter(c) {
     if (["expediee", "livree", "annulee"].indexOf(c.statut) >= 0) return false;
-    if (c.statut === "lulu" && ["SHIPPED", "CANCELED"].indexOf(c.luluStatut) >= 0) return false;
+    if (c.statut === "lulu" && c.luluStatut === "SHIPPED") return false;
     return true;
   }
   // Orange foncé = Andy doit agir (commander chez TheBookEdition, régler un souci Lulu).
@@ -65,7 +65,11 @@
   // Vert = terminé.
   function actionAFaire(c) {
     return c.statut === "a_commander" || c.statut === "lulu_echec" || c.statut === "en_cours" ||
-      (c.statut === "lulu" && /^(UNPAID|REJECTED|ERROR)$/.test(c.luluStatut));
+      (c.statut === "lulu" && /^(UNPAID|REJECTED|ERROR|CANCELED)$/.test(c.luluStatut));
+  }
+  // Une commande crème dont l'impression Lulu est annulée, refusée ou en échec peut être renvoyée à Lulu.
+  function peutRelancer(c) {
+    return c.papier === 'creme' && (c.statut === 'lulu_echec' || /^(CANCELED|REJECTED|ERROR)$/.test(c.luluStatut));
   }
   function classe(c) {
     if (actionAFaire(c)) return "is-action";
@@ -109,6 +113,7 @@
       (lulu ? "" : '<label>N° de suivi du colis<input name="suivi" value="' + esc(c.suivi) + '" placeholder="ex. 6A12345678901"></label>') +
       '<label>Note (privée)<input name="note" value="' + esc(c.note) + '"></label>' +
       '<div class="mc__ligne"><button class="mc__btn">Enregistrer</button><span class="mc__ok" aria-live="polite"></span></div>' +
+      (peutRelancer(c) ? '<button type="button" class="mc__btn mc__btn--clair" data-relancer>Relancer l’impression chez Lulu</button>' : '') +
       "</form></article>";
   }
 
@@ -135,6 +140,15 @@
   // Copier l'adresse, enregistrer le suivi
   $("#cartes").addEventListener("click", function (e) {
     var b = e.target.closest("[data-copier]");
+    var r = e.target.closest('[data-relancer]');
+    if (r) {
+      var art = r.closest('.mc__carte'), c = commandes.filter(function (x) { return x.pi === art.getAttribute('data-pi'); })[0];
+      if (!c || !confirm('Renvoyer la commande ' + c.numero + ' à Lulu ? Elle sera imprimée et facturée à nouveau.')) return;
+      r.disabled = true; r.textContent = 'Envoi…';
+      appel('POST', { pi: c.pi, session: c.session, action: 'relancer' }).then(function (j) { r.textContent = 'Renvoyée ✓ (n° Lulu ' + j.luluJob + ')'; setTimeout(charger, 1200); })
+        .catch(function (err) { r.disabled = false; r.textContent = '⚠️ ' + err.message; });
+      return;
+    }
     if (!b) return;
     e.preventDefault();
     navigator.clipboard && navigator.clipboard.writeText(b.getAttribute("data-copier")).then(function () { b.textContent = "Copié ✓"; });

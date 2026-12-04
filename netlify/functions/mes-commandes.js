@@ -3,6 +3,7 @@
 // jamais écrit dans le code.
 //  GET  → toutes les commandes (les impressions Lulu en cours sont mises à jour au passage)
 //  POST → { pi, statut, suivi, transporteur, note } : enregistre le suivi d'une commande
+//  POST → { pi, session, action: "relancer" } : renvoie une commande crème à Lulu (après annulation ou refus)
 const crypto = require("crypto");
 const { stripe, noterSuivi, luluJeton, luluEtat, LULU_FR, LULU_FINI } = require("./_suivi");
 
@@ -12,7 +13,10 @@ exports.handler = async (event) => {
   if (!autorise(event.headers["x-mot-de-passe"])) return rep(401, { erreur: "Mot de passe incorrect." });
   try {
     if (event.httpMethod === "GET") return rep(200, { commandes: await lister() });
-    if (event.httpMethod === "POST") return rep(200, await modifier(JSON.parse(event.body || "{}")));
+    if (event.httpMethod === "POST") {
+      const d = JSON.parse(event.body || "{}");
+      return rep(200, d.action === "relancer" ? await relancer(d) : await modifier(d));
+    }
     return rep(405, { erreur: "Méthode non autorisée" });
   } catch (e) {
     console.error(e);
@@ -89,6 +93,22 @@ async function modifier(d) {
   for (const k of ["suivi", "transporteur", "note"]) if (d[k] !== undefined) champs[k] = String(d[k]).trim();
   await noterSuivi(d.pi, champs);
   return { ok: true };
+}
+
+// Renvoie la commande à Lulu avec les fichiers actuels du site. Seulement si l'impression précédente
+// est annulée, refusée ou en échec : sinon Lulu imprimerait deux fois.
+async function relancer(d) {
+  if (!/^pi_[A-Za-z0-9]+$/.test(d.pi || "") || !/^cs_[A-Za-z0-9_]+$/.test(d.session || "")) throw new Error("Commande inconnue.");
+  const p = await stripe("/v1/payment_intents/" + d.pi), pm = p.metadata || {};
+  if (pm.lulu_job && !["CANCELED", "REJECTED", "ERROR"].includes(pm.lulu_statut) && pm.suivi_statut !== "lulu_echec")
+    throw new Error("L’impression Lulu en cours n’est pas annulée : annulez-la d’abord chez Lulu, puis actualisez.");
+  const s = await stripe("/v1/checkout/sessions/" + d.session), m = s.metadata || {};
+  if (m.papier !== "creme" || s.payment_intent !== d.pi) throw new Error("Cette commande n’est pas imprimée chez Lulu.");
+  const adr = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {};
+  const resume = { numero: pm.numero, quantite: Number(m.quantite || 1), zone: m.zone };
+  const job = await require("./stripe-webhook").lulu(resume, adr, s.customer_details || {});
+  await noterSuivi(d.pi, { lulu_job: job.id, lulu_statut: "", suivi_statut: "lulu", suivi: "", lien_suivi: "", transporteur: "" });
+  return { ok: true, luluJob: job.id };
 }
 
 function rep(code, obj) {

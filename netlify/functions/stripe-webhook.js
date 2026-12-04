@@ -114,3 +114,6 @@ async function noter(d) {
   try { await fetch(site + "/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: p.toString() }); }
   catch (e) { console.error("Netlify Forms", e); }
 }
+
+// Utilisé aussi par mes-commandes.js pour relancer une impression Lulu annulée.
+exports.lulu = lulu;

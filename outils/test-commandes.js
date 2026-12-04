@@ -11,6 +11,7 @@ const fake = http.createServer(async (req, res) => {
     if (req.method === "POST") { for (const [k, v] of new URLSearchParams(body)) { const m = k.match(/^metadata\[(.+)\]$/); if (m) p.metadata[m[1]] = v; } }
     return send(200, p);
   }
+  if (u.pathname.startsWith("/v1/checkout/sessions/")) { const id = u.pathname.split("/")[4]; const x = SESS.find(q => q.id === id); return x ? send(200, x) : send(404, { error: { message: "no session" } }); }
   if (u.pathname === "/v1/checkout/sessions") return send(200, { data: SESS.map(s => ({ ...s, payment_intent: PI[s.payment_intent] })), has_more: false });
   if (u.pathname.includes("openid-connect/token")) return send(200, { access_token: "tok" });
   if (u.pathname === "/print-jobs/" && req.method === "POST") { luluCreations++; const id = 1000 + luluCreations; const j = JSON.parse(body); LULU_JOBS[id] = { ext: j.external_id, n: 0 }; return send(201, { id }); }
@@ -57,6 +58,14 @@ fake.listen(4567, async () => {
   r = await mc.handler({ httpMethod: "POST", headers: H, body: JSON.stringify({ pi: "pi_BBBB2222abcd", statut: "expediee", suivi: "6A999", note: "envoyé le 5/12" }) });
   ok(r.statusCode === 200 && PI.pi_BBBB2222abcd.metadata.suivi === "6A999" && PI.pi_BBBB2222abcd.metadata.suivi_statut === "expediee", "TheBookEdition : statut + n° de colis enregistrés");
   r = await mc.handler({ httpMethod: "POST", headers: H, body: JSON.stringify({ pi: "pi_BBBB2222abcd", statut: "pirate" }) }); ok(r.statusCode === 500, "statut inconnu refusé");
+  // Relance Lulu : refusée tant que l'impression n'est pas annulée, acceptée ensuite
+  r = await mc.handler({ httpMethod: "POST", headers: H, body: JSON.stringify({ pi: "pi_AAAA1111wxyz", session: "cs_live_AAAA1111wxyz", action: "relancer" }) });
+  ok(r.statusCode === 500 && /annulez/.test(r.body), "relance refusée si l'impression n'est pas annulée");
+  PI.pi_AAAA1111wxyz.metadata.lulu_statut = "CANCELED";
+  r = await mc.handler({ httpMethod: "POST", headers: H, body: JSON.stringify({ pi: "pi_AAAA1111wxyz", session: "cs_live_AAAA1111wxyz", action: "relancer" }) });
+  ok(r.statusCode === 200 && luluCreations === 2 && PI.pi_AAAA1111wxyz.metadata.lulu_job === "1002" && PI.pi_AAAA1111wxyz.metadata.lulu_statut === "", "relance après annulation : nouvelle impression Lulu");
+  r = await mc.handler({ httpMethod: "POST", headers: H, body: JSON.stringify({ pi: "pi_BBBB2222abcd", session: "cs_live_BBBB2222abcd", action: "relancer" }) });
+  ok(r.statusCode === 500, "relance refusée pour une commande papier blanc");
   process.env.ADMIN_MOT_DE_PASSE = "court"; r = await mc.handler({ httpMethod: "GET", headers: { "x-mot-de-passe": "court" } }); ok(r.statusCode === 401, "mot de passe trop court = page fermée");
   process.env.ADMIN_MOT_DE_PASSE = "motdepasse-test-123";
   if (process.argv[2] === "serve") {
