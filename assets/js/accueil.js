@@ -937,7 +937,7 @@
   function arm() {
     if (shownOnce) return;
     clearTimeout(idleT);
-    idleT = setTimeout(show, 4000);
+    idleT = setTimeout(show, 2500);
   }
   window.addEventListener(
     "scroll",
@@ -975,14 +975,10 @@
     }
     setTimeout(hop, 900);
     setTimeout(function () {
-      /* sur ordinateur, on montre tout de suite qu'il faut défiler ; sur téléphone, c'est instinctif */
-      if (
-        window.scrollY < 40 &&
-        window.matchMedia("(min-width: 990px)").matches
-      )
-        show();
+      /* V33 : on montre tout de suite qu'il faut défiler, sur ordinateur comme sur téléphone */
+      if (window.scrollY < 40) show();
       else arm();
-    }, 1400);
+    }, 1000);
   }
   start();
 })();
