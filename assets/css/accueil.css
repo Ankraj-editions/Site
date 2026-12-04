@@ -3158,3 +3158,5 @@ div.akh-in {
 .dlg-ed__c .akh-noel{margin-top:.6rem;width:auto}
 .akh-books .akh-noel{color:var(--sun,#F4B63C)}
 @media (min-width:900px){.akh-hero__eds{justify-content:flex-start;text-align:left}}
+.amz-note{display:block;width:100%;font-size:1.3rem;font-weight:600;opacity:.9;margin:.2rem 0 .4rem}
+.dlg-ed__c .amz-note{text-align:center}
