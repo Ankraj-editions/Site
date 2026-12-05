@@ -678,3 +678,6 @@
 }
 .gros-note--pd{font-size:1.45rem;margin:1.2rem 0 0}
 .gros-note--pd a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.25em}
+.prm__creme,.prm__conseil{font-size:1.5rem;line-height:1.55;margin:1.6rem 0 0;max-width:52ch}
+.prm__conseil{padding:1.2rem 1.4rem;border-left:3px solid currentColor;opacity:.92}
+.prm__creme + .prm__conseil + .btn{margin-top:2rem}
