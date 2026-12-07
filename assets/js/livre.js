@@ -18,7 +18,7 @@
     /* f : index survolé (nombre à virgule), -1 = au repos */
     var w = pages[0].offsetWidth,
       mob = window.innerWidth < 750,
-      step = w * (mob ? 0.23 : 0.3),
+      step = w * (mob ? 0.34 : 0.44),
       tot = step * (n - 1),
       mid = (n - 1) / 2,
       c = f < 0 ? 0 : 1 - Math.abs(f - mid) / (mid || 1),
@@ -37,7 +37,7 @@
       var x = -tot / 2 - w / 2 + i * step + push,
         z = -i * (mob ? 14 : 22),
         y = -w * 0.7 - near * w * 0.13,
-        ry = -24,
+        ry = -14,
         rz = 0;
       p.style.transform =
         "translate3d(" +
