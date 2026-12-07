@@ -17,3 +17,30 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+# Bonus des lecteurs (page bonus1) : les PDF ne sont servis que par la fonction, après le code d'accès
+[functions.bonus]
+  included_files = ["netlify/functions/bonus-fichiers/*.pdf"]
+
+# Le code source des fonctions n'est jamais servi comme page
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Liens courts des QR codes imprimés sur les planches : le mode d'emploi
+[[redirects]]
+  from = "/guide-vision-board-en"
+  to = "/telechargements/ankraj-vision-board-guide-en.pdf"
+  status = 302
+
+[[redirects]]
+  from = "/guide-vision-board"
+  to = "/telechargements/ankraj-vision-board-mode-emploi.pdf"
+  status = 302
+
+[[headers]]
+  for = "/bonus*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
