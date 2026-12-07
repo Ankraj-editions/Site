@@ -93,37 +93,17 @@
 
   /* ---------- Liens d'achat ---------- */
   var dlg = $("#dlg-soon");
-  /* V33 : bascule du premium vers Amazon (réglage premiumSurAmazon dans config.js) */
-  if (AK.premiumSurAmazon && AK.amazonPremium) {
-    $$('[data-add="premium"],[data-buy="premium"],[data-choix]').forEach(function (a) {
-      var dlgBtn = a.closest("#dlg-ed");
-      if (a.hasAttribute("data-choix")) return;
-      a.removeAttribute("data-add");
-      a.setAttribute("data-buy", "premium-amz");
-      if (a.tagName === "BUTTON") {
-        var l = document.createElement("a");
-        l.className = a.className;
-        a.getAttributeNames().forEach(function (n) { if (n !== "type") l.setAttribute(n, a.getAttribute(n)); });
-        a.replaceWith(l);
-        a = l;
-      }
-      if (!/Amazon/.test(a.textContent)) a.firstChild && a.firstChild.nodeType === 3 ? (a.firstChild.nodeValue = "Acheter sur Amazon") : (a.textContent = "Acheter sur Amazon");
-      a.href = withUtm(AK.amazonPremium);
-      a.target = "_blank";
-      a.rel = "noopener";
-      if (!a.previousElementSibling || !a.previousElementSibling.classList.contains("amz-note")) {
-        var n = document.createElement("span");
-        n.className = "amz-note";
-        n.textContent = "✈︎ Livraison Outre-mer et international disponible";
-        a.parentNode.insertBefore(n, a);
-      }
-    });
-    $$("[data-cart-open]").forEach(function (b) { b.hidden = true; });
-  }
+  /* V34 : les deux éditions sont vendues sur Amazon (réglage premiumSurAmazon dans config.js) : plus de panier */
+  if (AK.premiumSurAmazon) $$("[data-cart-open]").forEach(function (b) { b.hidden = true; });
   $$("[data-buy]").forEach(function (a) {
     var kind = a.getAttribute("data-buy"),
       url = kind === "standard" ? AK.amazonStandard : "commande.html";
-    if (kind === "premium-amz") return;
+    if (kind === "premium" && AK.premiumSurAmazon && AK.amazonPremium) {
+      a.href = withUtm(AK.amazonPremium);
+      a.target = "_blank";
+      a.rel = "noopener";
+      return;
+    }
     /* V18 : l'édition premium passe par l'étape « Votre commande » (destination, quantité) */
     if (kind === "premium" && !attente) {
       a.href = "commande.html";

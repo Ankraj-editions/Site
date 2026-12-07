@@ -18,7 +18,7 @@ window.AK = {
   amazonStandard: "https://www.amazon.fr/dp/B0HTDRJSZ7",
   amazonPremium: "https://www.amazon.fr/dp/B0HTWNDMLF",
   /* true = tous les boutons du premium mènent à Amazon (plus de panier ni de Lulu) */
-  premiumSurAmazon: false,
+  premiumSurAmazon: true,
   // PRIX
   //   afficherPrix: false = aucun prix visible sur le site (phase « me prévenir »).
   //   afficherPrix: true  = les prix ci-dessous s'affichent partout (précommande, vente).
