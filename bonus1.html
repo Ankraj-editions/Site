@@ -67,6 +67,8 @@ footer a{color:inherit}
         <p class="err" id="code-err" role="alert" hidden></p>
       </form>
       <div id="zone" hidden><div class="lang" role="group" aria-label="Langue de la planche"><button type="button" data-l="fr" aria-pressed="true">Français</button><button type="button" data-l="en" aria-pressed="false">English</button><button type="button" data-l="cr" aria-pressed="false">Créole</button></div>
+      <div class="lang" role="group" aria-label="Version du personnage"><button type="button" data-g="fille" aria-pressed="true">Petite fille</button><button type="button" data-g="garcon" aria-pressed="false">Petit garçon</button></div>
+      <p class="tip" id="genre-info">Fille ou garçon : c’est la silhouette de l’enfant assis au pied de l’arbre qui change — tout le reste de la planche est identique. Vous avez accès aux deux versions.</p>
       <p class="tip" id="cr-bientot" hidden>La version en créole martiniquais arrive très bientôt (avec le mode d’emploi en français). En attendant, la planche existe en français et en anglais.</p>
       <ul class="dl" id="dl">
         <li><a data-f="a3" href="#">La planche en A3 <span>PDF</span></a></li>
@@ -86,12 +88,14 @@ footer a{color:inherit}
 (function(){
   var F="/.netlify/functions/bonus", f=document.getElementById("code-f"), i=document.getElementById("b-code"), e=document.getElementById("code-err"), dl=document.getElementById("dl");
 
-  var K="",L="fr",G={fr:"telechargements/ankraj-vision-board-mode-emploi.pdf",en:"telechargements/ankraj-vision-board-guide-en.pdf"},DISPO={fr:1,en:1};
-  function maj(){var ok=!!DISPO[L];document.getElementById("cr-bientot").hidden=ok;document.getElementById("dl").hidden=!ok||!K;
-    document.querySelectorAll("#dl a[data-f]").forEach(function(x){x.href=F+"?f="+x.dataset.f+"-"+L+"&code="+encodeURIComponent(K)});
-    document.getElementById("guide").href=G[L]||G.fr;
-    document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l==L)})}
-  document.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){L=b.dataset.l;maj()})});
+  var K="",L="fr",genre="fille",GUIDE={fr:"telechargements/ankraj-vision-board-mode-emploi.pdf",en:"telechargements/ankraj-vision-board-guide-en.pdf"},DISPO={fr:1,en:1};
+  function maj(){var ok=!!DISPO[L];document.getElementById("cr-bientot").hidden=ok;document.getElementById("dl").hidden=!ok||!K;document.getElementById("genre-info").hidden=!ok;
+    document.querySelectorAll("#dl a[data-f]").forEach(function(x){var k=x.dataset.f==="exemple"?("exemple-"+L):(x.dataset.f+"-"+L+"-"+genre);x.href=F+"?f="+k+"&code="+encodeURIComponent(K)});
+    document.getElementById("guide").href=GUIDE[L]||GUIDE.fr;
+    document.querySelectorAll(".lang button[data-l]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l==L)});
+    document.querySelectorAll(".lang button[data-g]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.g==genre)})}
+  document.querySelectorAll(".lang button[data-l]").forEach(function(b){b.addEventListener("click",function(){L=b.dataset.l;maj()})});
+  document.querySelectorAll(".lang button[data-g]").forEach(function(b){b.addEventListener("click",function(){genre=b.dataset.g;maj()})});
   var m=document.getElementById("b-mail"), ok=document.getElementById("b-ok");
   function err(t){e.textContent=t;e.hidden=false}
   f.addEventListener("submit",function(ev){ev.preventDefault();
