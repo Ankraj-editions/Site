@@ -5,6 +5,10 @@
 [functions]
   node_bundler = "esbuild"
 
+# Prévient Bing/IndexNow à chaque déploiement qu'une page a pu changer
+[[plugins]]
+  package = "/netlify/plugins/indexnow"
+
 # Fichiers d'impression envoyés à Lulu : jamais indexés
 [[headers]]
   for = "/impression/*"
