@@ -1,7 +1,8 @@
-// Crée la page de paiement Stripe pour l'édition premium.
+// Crée la page de paiement Stripe pour un panier Outre-mer (premium et/ou standard).
 // Variables d'environnement Netlify (jamais dans le code) :
-//   STRIPE_SECRET_KEY, STRIPE_PRICE_CREME, STRIPE_PRICE_BLANC, SITE_URL
-const { ZONES, IMPRIMEUR, valider, fraisLivraison } = require("./_regles");
+//   STRIPE_SECRET_KEY, STRIPE_PRICE_BLANC (édition premium), SITE_URL
+// Le standard est facturé en price_data (pas besoin d'un Price Stripe dédié).
+const { ZONES, PRIX, valider, livraisonPanier } = require("./_regles");
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return { statusCode: 405, body: "Méthode non autorisée" };
@@ -9,18 +10,30 @@ exports.handler = async (event) => {
   try { d = JSON.parse(event.body || "{}"); } catch { return rep(400, { erreur: "Requête invalide." }); }
   const err = valider(d);
   if (err) return rep(400, { erreur: err });
-  const z = ZONES[d.zone], qte = Number(d.qte), papier = d.papier;
-  const price = papier === "creme" ? process.env.STRIPE_PRICE_CREME : process.env.STRIPE_PRICE_BLANC;
+  const z = ZONES[d.zone];
+  const premium = Number(d.premium) || 0, standard = Number(d.standard) || 0, total = premium + standard;
   const site = process.env.SITE_URL || "https://ankrajlamaison.com";
-  const [dmin, dmax] = z.delai[papier];
-  const livraison = fraisLivraison(d.zone, qte, undefined, papier);
+  const [dmin, dmax] = z.delai.blanc;
+  const sous = premium * PRIX.premium + standard * PRIX.standard;
+  const livraison = livraisonPanier(d.zone, sous);
 
   const p = new URLSearchParams();
   p.set("mode", "payment");
   p.set("locale", "fr");
-  p.set("line_items[0][price]", price);
-  p.set("line_items[0][quantity]", String(qte));
-  z.pays.forEach((c, i) => p.set(`shipping_address_collection[allowed_countries][${i}]`, c));
+  let i = 0;
+  if (premium > 0) {
+    p.set(`line_items[${i}][price]`, process.env.STRIPE_PRICE_BLANC);
+    p.set(`line_items[${i}][quantity]`, String(premium));
+    i++;
+  }
+  if (standard > 0) {
+    p.set(`line_items[${i}][price_data][currency]`, "eur");
+    p.set(`line_items[${i}][price_data][unit_amount]`, String(PRIX.standard));
+    p.set(`line_items[${i}][price_data][product_data][name]`, "« Je Grandis » — édition standard");
+    p.set(`line_items[${i}][quantity]`, String(standard));
+    i++;
+  }
+  z.pays.forEach((c, k) => p.set(`shipping_address_collection[allowed_countries][${k}]`, c));
   p.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
   p.set("shipping_options[0][shipping_rate_data][display_name]", "Livraison suivie · " + z.nom);
   p.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(livraison));
@@ -29,16 +42,17 @@ exports.handler = async (event) => {
   p.set("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]", String(dmin));
   p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]", "business_day");
   p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]", String(dmax));
-  // Klarna (paiement en plusieurs fois) : partout, à partir de 30 € de commande, livraison comprise (choix d'Andy, 2/12/2026)
-  const PRIX_LIVRE = 2290, KLARNA_MIN = 3000;
-  if (PRIX_LIVRE * qte + livraison < KLARNA_MIN) p.set("excluded_payment_method_types[0]", "klarna");
+  // Klarna (paiement en plusieurs fois) : à partir de 30 € de commande, livraison comprise.
+  const KLARNA_MIN = 3000;
+  if (sous + livraison < KLARNA_MIN) p.set("excluded_payment_method_types[0]", "klarna");
   p.set("phone_number_collection[enabled]", "true"); // le transporteur demande un téléphone
-  for (const [k, v] of Object.entries({ zone: d.zone, papier, quantite: String(qte), imprimeur: IMPRIMEUR[papier] })) {
+  const meta = { zone: d.zone, premium: String(premium), standard: String(standard), imprimeur: "thebookedition" };
+  for (const [k, v] of Object.entries(meta)) {
     p.set(`metadata[${k}]`, v);
     p.set(`payment_intent_data[metadata][${k}]`, v);
   }
   p.set("success_url", site + "/merci.html?commande={CHECKOUT_SESSION_ID}");
-  p.set("cancel_url", site + "/commande.html?q=" + qte);
+  p.set("cancel_url", site + "/commande.html");
 
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",

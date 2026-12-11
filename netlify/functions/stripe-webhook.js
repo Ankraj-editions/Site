@@ -26,7 +26,9 @@ exports.handler = async (event) => {
   const adr = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {};
   const a = adr.address || {};
   const c = s.customer_details || {};
-  const qte = Number(m.quantite || 1);
+  const premium = Number(m.premium || 0), standard = Number(m.standard || 0);
+  const qte = (premium + standard) || Number(m.quantite || 1);
+  const detail = [premium ? premium + " premium" : "", standard ? standard + " standard" : ""].filter(Boolean).join(" + ") || (qte + " exemplaire(s)");
   const pi = typeof s.payment_intent === "string" ? s.payment_intent : (s.payment_intent && s.payment_intent.id) || "";
 
   // Stripe peut renvoyer le même avis plusieurs fois : si la commande est déjà notée, on ne refait rien
@@ -40,7 +42,7 @@ exports.handler = async (event) => {
   // On marque tout de suite le paiement (avant Lulu) pour bloquer un éventuel doublon d'avis Stripe.
   if (pi) { try { await noterSuivi(pi, { numero, suivi_statut: "en_cours" }); } catch (e) { console.error("Suivi Stripe", e.message); } }
   const resume = {
-    numero, commande: s.id, date: new Date().toISOString(), papier: m.papier, imprimeur: m.imprimeur, quantite: qte, zone: m.zone,
+    numero, commande: s.id, date: new Date().toISOString(), papier: m.papier || "blanc", imprimeur: m.imprimeur || "thebookedition", quantite: qte, premium, standard, detail, zone: m.zone,
     montant: (s.amount_total / 100).toFixed(2) + " €",
     nom: adr.name || c.name || "", email: c.email || "", telephone: c.phone || "",
     adresse: [a.line1, a.line2, a.postal_code + " " + a.city, a.state, a.country].filter(Boolean).join(", "),
@@ -51,7 +53,7 @@ exports.handler = async (event) => {
     try { const job = await lulu(resume, adr, c); statut = "Lulu : impression créée (n° " + job.id + ")"; suivi.lulu_job = job.id; suivi.suivi_statut = "lulu"; }
     catch (e) { statut = "⚠️ Lulu : échec, à passer à la main (" + e.message + ")"; suivi.suivi_statut = "lulu_echec"; console.error(e); }
   } else {
-    statut = "À commander à la main sur TheBookEdition";
+    statut = "À commander à la main sur TheBookEdition — " + detail;
     suivi.suivi_statut = "a_commander";
   }
   if (pi) { try { await noterSuivi(pi, suivi); } catch (e) { console.error("Suivi Stripe", e.message); } }

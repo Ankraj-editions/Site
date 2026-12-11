@@ -96,8 +96,25 @@
   /* V34 : les deux éditions sont vendues sur Amazon (réglage premiumSurAmazon dans config.js) : plus de panier */
   if (AK.premiumSurAmazon) $$("[data-cart-open]").forEach(function (b) { b.hidden = true; });
   $$("[data-buy]").forEach(function (a) {
-    var kind = a.getAttribute("data-buy"),
-      url = kind === "standard" ? AK.amazonStandard : "commande.html";
+    var kind = a.getAttribute("data-buy");
+    /* Choix de zone : France -> Amazon (l'édition concernée), Outre-mer -> panier sur le site */
+    if ((kind === "premium" || kind === "standard") && AK.zoneChoix && (AK.amazonPremium || AK.amazonStandard)) {
+      var amzUrl = kind === "standard" ? AK.amazonStandard : AK.amazonPremium;
+      var omUrl = kind === "standard" ? "commande.html?standard=1" : "commande.html";
+      a.href = omUrl; /* repli sans JS */
+      a.removeAttribute("target");
+      a.addEventListener("click", function (e) {
+        var dz = $("#dlg-zone");
+        if (!dz || !dz.showModal) return;
+        e.preventDefault();
+        var amz = $("[data-zone-amz]", dz);
+        if (amz && amzUrl) amz.href = withUtm(amzUrl);
+        var om = $("[data-zone-om]", dz);
+        if (om) om.href = omUrl;
+        dz.showModal();
+      });
+      return;
+    }
     if (kind === "premium" && AK.premiumSurAmazon && AK.amazonPremium) {
       a.href = withUtm(AK.amazonPremium);
       a.target = "_blank";
@@ -113,6 +130,7 @@
       });
       return;
     }
+    var url = kind === "standard" ? AK.amazonStandard : "commande.html";
     if (url) {
       a.href = withUtm(url);
       if (kind === "standard") {
@@ -135,6 +153,12 @@
   if (dlg) {
     dlg.addEventListener("click", function (e) {
       if (e.target === dlg || e.target.closest("[data-close]")) dlg.close();
+    });
+  }
+  var dlgZone = $("#dlg-zone");
+  if (dlgZone) {
+    dlgZone.addEventListener("click", function (e) {
+      if (e.target === dlgZone || e.target.closest("[data-close]") || e.target.closest(".zone-opt")) dlgZone.close();
     });
   }
   /* ---------- Prix : écrits depuis config.js, ou masqués (afficherPrix: false) ---------- */

@@ -19,6 +19,8 @@ window.AK = {
   amazonPremium: "https://www.amazon.fr/dp/B0HTWNDMLF",
   /* true = tous les boutons du premium mènent à Amazon (plus de panier ni de Lulu) */
   premiumSurAmazon: true,
+  /* true = « Commander » ouvre un choix France (Amazon) / Outre-mer (commande sur le site) */
+  zoneChoix: true,
   // PRIX
   //   afficherPrix: false = aucun prix visible sur le site (phase « me prévenir »).
   //   afficherPrix: true  = les prix ci-dessous s'affichent partout (précommande, vente).

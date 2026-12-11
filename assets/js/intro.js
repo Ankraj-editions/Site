@@ -26,7 +26,7 @@
   host.innerHTML =
     '<div class="akx-bg"></div><div class="akx-stage"><div class="akx-logo">' +
     '<div class="akx-pieces"></div><img class="akx-whole" alt=""><span class="akx-shine"></span><span class="akx-shadow"></span></div>' +
-    '<p class="akx-tag">Maison d’édition afro-caribéenne</p></div>' +
+    '<p class="akx-tag">Maison de création afro-caribéenne</p></div>' +
     '<button class="akx-skip" type="button">Passer</button>';
   host.querySelector(".akx-skip").addEventListener("click", function (e) {
     e.stopPropagation();
