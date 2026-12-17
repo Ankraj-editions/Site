@@ -34,7 +34,7 @@ exports.handler = async (event) => {
   }
   if (standard > 0) ligne("« Je Grandis » — édition standard", PRIX.standard, standard);
   const detailVB = (o) => VB.langues[o.l] + ", version " + VB.genres[o.g];
-  if (vbn.q > 0) ligne("« Mon Vision Board » — numérique à imprimer (" + detailVB(vbn) + ")", VB.prix.numerique, vbn.q);
+  if (vbn.q > 0) ligne("« Mon Vision Board » — numérique à imprimer (français + anglais, fille + garçon)", VB.prix.numerique, vbn.q);
   if (vba.q > 0) ligne("« Mon Vision Board » — affiche A3 imprimée (" + detailVB(vba) + ")", VB.prix.affiche, vba.q);
 
   // Livraison : livres (Outre-mer) OU affiche (France hexagonale). Le numérique seul n'a pas de livraison.
@@ -66,7 +66,7 @@ exports.handler = async (event) => {
 
   const meta = {
     zone: d.zone || "", premium: String(premium), standard: String(standard), imprimeur: livres ? "thebookedition" : "",
-    vbn: String(vbn.q), vbn_l: vbn.q ? vbn.l : "", vbn_g: vbn.q ? vbn.g : "",
+    vbn: String(vbn.q),
     vba: String(vba.q), vba_l: vba.q ? vba.l : "", vba_g: vba.q ? vba.g : "",
     // Contenu numérique : l'acheteur a demandé l'accès immédiat et renoncé à son droit de rétractation (art. L221-28 13° du Code de la consommation).
     renonciation: vbn.q ? "oui " + new Date().toISOString() : "",

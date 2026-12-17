@@ -83,7 +83,7 @@ function versCommande(s) {
     statut: pm.suivi_statut || (m.papier === "creme" ? "lulu" : "a_commander"),
     luluJob: pm.lulu_job || "", luluStatut: pm.lulu_statut || "", gelato: pm.gelato || "",
     premium: Number(m.premium || 0), standard: Number(m.standard || 0),
-    visionBoard: [Number(m.vbn) ? m.vbn + " numérique (" + m.vbn_l + ", " + m.vbn_g + ")" : "", Number(m.vba) ? m.vba + " affiche A3 (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + "),
+    visionBoard: [Number(m.vbn) ? m.vbn + " numérique (toutes les versions)" : "", Number(m.vba) ? m.vba + " affiche A3 (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + "),
     suivi: pm.suivi || "", lienSuivi: pm.lien_suivi || "", transporteur: pm.transporteur || "", note: pm.note || "",
   };
 }

@@ -61,10 +61,11 @@
    <p class="pd__lead">Une page pour que votre enfant pose, noir sur blanc, <em>ce qui compte vraiment pour lui</em> : ses forces, ses rêves, ses racines. Et un mot de vous, rien que pour lui.</p>
    <fieldset class="ed-pick" data-vb-format>
     <legend>Choisissez votre format</legend>
-    <label class="ed-opt"><input type="radio" name="vbf" value="vbn" checked><span><b>Numérique à imprimer</b><small>PDF A3 et A4 + exemple rempli + mode d’emploi · à télécharger tout de suite après le paiement · partout dans le monde</small></span><em>5,90 €</em></label>
-    <label class="ed-opt"><input type="radio" name="vbf" value="vba"><span><b>Affiche A3 imprimée</b><small>Imprimée sur papier épais et livrée chez vous · France hexagonale · mode d’emploi à télécharger</small></span><em>12,90 €</em></label>
+    <label class="ed-opt"><input type="radio" name="vbf" value="vbn" checked><span><b>Numérique à imprimer</b><small>Toutes les versions : français et anglais, fille et garçon · PDF A3 et A4, exemple rempli, mode d’emploi · téléchargement immédiat + lien par e-mail</small></span><em>5,90 €</em></label>
+    <label class="ed-opt"><input type="radio" name="vbf" value="vba"><span><b>Affiche A3 imprimée</b><small>Imprimée et livrée chez vous · France hexagonale · vous choisissez la langue et la version</small></span><em>12,90 €</em></label>
    </fieldset>
-   <div class="vb-choix">
+   <p class="vb-inclus" data-vb-inclus>Inclus : français + anglais · version fille + version garçon. Vous imprimez celle qui lui ressemble.</p>
+   <div class="vb-choix" data-vb-choix hidden>
     <fieldset class="vb-seg"><legend>Langue</legend>
      <label><input type="radio" name="vbl" value="fr" checked><span>Français</span></label>
      <label><input type="radio" name="vbl" value="en"><span>English</span></label>
@@ -74,7 +75,7 @@
      <label><input type="radio" name="vbg" value="garcon"><span>Garçon</span></label>
     </fieldset>
    </div>
-   <p class="vb-note">La version change la silhouette de l’enfant au pied de l’arbre.</p>
+   <p class="vb-note" data-vb-choix hidden>La version change la silhouette de l’enfant au pied de l’arbre.</p>
    <div class="pd__buy">
     <button class="btn btn--terre" type="button" data-vb-add>Ajouter au panier</button>
    </div>
@@ -86,9 +87,9 @@
    </ul>
    <dl class="spec">
     <div><dt>Âge</dt><dd>Dès 4 ans, à remplir avec un adulte</dd></div>
-    <div><dt>Numérique</dt><dd>Planche A3 + version A4 (2 pages) + exemple rempli</dd></div>
+    <div><dt>Numérique</dt><dd>Planches A3 + A4 (2 pages), exemple rempli · français et anglais · fille et garçon</dd></div>
     <div><dt>Affiche</dt><dd>A3 (29,7 × 42 cm), livrée en France hexagonale</dd></div>
-    <div><dt>Langues</dt><dd>Français ou anglais · mode d’emploi inclus</dd></div>
+    <div><dt>Affiche</dt><dd>Une langue et une version, au choix</dd></div>
    </dl>
    <p class="vb-premium">Vous avez l’édition premium de « Je Grandis » ? Le vision board numérique y est déjà offert : <a href="bonus1.html">accédez à votre bonus</a>.</p>
   </div>
@@ -111,7 +112,7 @@
   <div class="wrap faq__grid">
     <div class="faq__aside"><p class="kicker">Questions fréquentes</p><h2 id="faq-t">Vos <em>questions.</em></h2><p>Une autre question ? <a href="contact.html">Écrivez-nous</a>, nous répondons sous 48 h.</p></div>
     <div>
-     <details class="qa"><summary>Comment je reçois la version numérique ?<i aria-hidden="true"></i></summary><div class="qa__a"><div><p>Juste après le paiement, la page de confirmation affiche vos fichiers à télécharger : la planche A3, la version A4 en 2 pages, un exemple rempli et le mode d’emploi. Gardez cette page dans vos favoris pour les retélécharger.</p></div></div></details>
+     <details class="qa"><summary>Comment je reçois la version numérique ?<i aria-hidden="true"></i></summary><div class="qa__a"><div><p>Juste après le paiement, la page de confirmation affiche vos fichiers : planches A3 et A4 en 2 pages, en français et en anglais, versions fille et garçon, un exemple rempli et le mode d’emploi. Vous recevez aussi un e-mail avec le lien : il reste valable pour retélécharger vos fichiers quand vous voulez.</p></div></div></details>
      <details class="qa"><summary>Je n’ai pas d’imprimante A3, comment faire ?<i aria-hidden="true"></i></summary><div class="qa__a"><div><p>Imprimez la version A4 en 2 pages sur votre imprimante, puis assemblez-les. Vous pouvez aussi faire imprimer la planche A3 en boutique de reprographie, ou choisir l’affiche imprimée et livrée.</p></div></div></details>
      <details class="qa"><summary>Où livrez-vous l’affiche imprimée ?<i aria-hidden="true"></i></summary><div class="qa__a"><div><p>En France hexagonale pour le moment. Elle est imprimée à la demande, puis expédiée avec suivi. Ailleurs, choisissez la version numérique.</p></div></div></details>
      <details class="qa"><summary>Puis-je l’ajouter à une commande de livres ?<i aria-hidden="true"></i></summary><div class="qa__a"><div><p>Oui : la version numérique s’ajoute à votre panier avec « Je Grandis » (Outre-mer). En France hexagonale, les livres se commandent sur Amazon et le vision board sur notre site.</p></div></div></details>
@@ -132,10 +133,15 @@ document.addEventListener('DOMContentLoaded',function(){
   if(f==='vbn'||f==='vba') coche('vbf',f);
   else if(window.akZoneProbable && window.akZoneProbable()!=='fr') coche('vbf','vbn');
   if(qp.get('l')) coche('vbl',qp.get('l')); if(qp.get('g')) coche('vbg',qp.get('g'));
+  function majChoix(){ var aff=v('vbf')==='vba';
+    document.querySelectorAll('[data-vb-choix]').forEach(function(e){ e.hidden=!aff; });
+    var inc=document.querySelector('[data-vb-inclus]'); if(inc) inc.hidden=aff; }
+  document.querySelectorAll('input[name="vbf"]').forEach(function(r){ r.addEventListener('change',majChoix); });
+  majChoix();
   var b=document.querySelector('[data-vb-add]');
   b.addEventListener('click',function(){
     var p=lire(), t=v('vbf'), o=p[t]||{q:0};
-    o.q=Math.min(3,(o.q||0)+1); o.l=v('vbl'); o.g=v('vbg'); p[t]=o;
+    o.q=Math.min(3,(o.q||0)+1); if(t==='vba'){ o.l=v('vbl'); o.g=v('vbg'); } p[t]=o;
     if(t==='vba') p.zone='fr';
     ecrire(p);
     document.querySelector('[data-vb-ok]').hidden=false;

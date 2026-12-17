@@ -39,7 +39,8 @@ function livraisonPanier(zone, sousTotal) {
 }
 
 // « Mon Vision Board » (choix d'Andy, 17/12/2026) :
-//  - numérique : PDF à imprimer soi-même (A3 + A4 + exemple rempli), vendu partout, sans livraison ;
+//  - numérique : PDF à imprimer soi-même (A3 + A4 + exemple rempli), TOUTES les versions (français + anglais,
+//    fille + garçon, comme le bonus de la premium), vendu partout, sans livraison, sans choix à faire ;
 //  - affiche : imprimée et expédiée par Gelato (A3), en France hexagonale pour commencer.
 // Prix en centimes. PORT_AFFICHE : prix de livraison facturé au client, à ajuster selon le devis Gelato.
 const VB = {
@@ -51,22 +52,23 @@ const VB = {
   maxParType: 3,
 };
 const vbLigne = (o) => ({ q: Number((o && o.q) || 0), l: o && o.l, g: o && o.g });
-function validerVB(o, nom) {
+function validerVB(o, nom, avecChoix) {
   const x = vbLigne(o);
   if (!Number.isInteger(x.q) || x.q < 0 || x.q > VB.maxParType) return "Quantité de " + nom + " invalide.";
-  if (x.q > 0 && (!VB.langues[x.l] || !VB.genres[x.g])) return "Choisissez la langue et la version du " + nom + ".";
+  if (avecChoix && x.q > 0 && (!VB.langues[x.l] || !VB.genres[x.g])) return "Choisissez la langue et la version de l’" + nom + ".";
   return null;
 }
 
 // Valide un panier { zone, premium, standard, vbn, vba, renonciation }.
 //  premium / standard : nombres d'exemplaires de chaque édition (Outre-mer ; la France passe par Amazon)
-//  vbn / vba : vision board numérique / affiche, { q, l: "fr"|"en", g: "fille"|"garcon" }
+//  vbn : vision board numérique, { q } (toutes les versions incluses)
+//  vba : affiche imprimée, { q, l: "fr"|"en", g: "fille"|"garcon" }
 function valider({ zone, premium, standard, vbn, vba, renonciation }) {
   premium = Number(premium) || 0;
   standard = Number(standard) || 0;
   if (!Number.isInteger(premium) || !Number.isInteger(standard) || premium < 0 || standard < 0) return "Panier invalide.";
   const livres = premium + standard;
-  const e = validerVB(vbn, "vision board numérique") || validerVB(vba, "vision board affiche");
+  const e = validerVB(vbn, "vision board numérique", false) || validerVB(vba, "affiche", true);
   if (e) return e;
   const n = vbLigne(vbn).q, a = vbLigne(vba).q;
   if (livres + n + a < 1) return "Votre panier est vide.";

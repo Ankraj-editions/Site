@@ -16,12 +16,15 @@ exports.handler = async (event) => {
   const m = s.metadata || {};
   if (s.payment_status !== "paid") return json(200, { ok: true, vb: false, enAttente: true });
   if (!(Number(m.vbn) > 0)) return json(200, { ok: true, vb: false, affiche: Number(m.vba) > 0 });
-  const l = m.vbn_l === "en" ? "en" : "fr", g = m.vbn_g === "garcon" ? "garcon" : "fille";
-  const fichiers = [
-    { f: "a3-" + l + "-" + g, nom: "Planche A3 (à imprimer en A3)" },
-    { f: "a4-" + l + "-" + g, nom: "Planche A4 (2 pages à assembler)" },
-    { f: "exemple-" + l, nom: "Exemple rempli, pour s’inspirer" },
-  ];
+  // Comme le bonus de la premium : toutes les versions (français + anglais, fille + garçon).
+  const fichiers = [];
+  for (const l of ["fr", "en"]) {
+    for (const g of ["fille", "garcon"]) {
+      fichiers.push({ f: "a3-" + l + "-" + g, l, g, nom: "Planche A3" });
+      fichiers.push({ f: "a4-" + l + "-" + g, l, g, nom: "Planche A4 (2 pages)" });
+    }
+    fichiers.push({ f: "exemple-" + l, l, g: "", nom: "Exemple rempli" });
+  }
   if (q.f) return fichiers.some((x) => x.f === q.f) ? envoyer(q.f) : json(403, { ok: false });
-  return json(200, { ok: true, vb: true, langue: l, guide: l === "en" ? "/guide-vision-board-en" : "/guide-vision-board", fichiers });
+  return json(200, { ok: true, vb: true, guides: { fr: "/guide-vision-board", en: "/guide-vision-board-en" }, fichiers });
 };

@@ -705,3 +705,4 @@
 .vb-card__t span { display: block; font-size: 1.35rem; line-height: 1.45; opacity: .8; margin-top: .4rem; }
 .vb-card__go { font-size: 2.4rem; color: var(--soleil); }
 @media (hover: hover) and (pointer: fine) { .vb-card:hover { transform: translateY(-2px); box-shadow: 0 24px 40px -24px rgba(42, 29, 22, 1); } }
+.vb-inclus { font-size: 1.45rem; color: var(--encre); background: var(--papier); border-radius: 1.4rem; padding: 1.2rem 1.6rem; margin: -0.8rem 0 2rem; }

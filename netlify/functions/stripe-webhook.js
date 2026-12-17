@@ -12,7 +12,8 @@ const { stripe, noterSuivi, numeroCommande } = require("./_suivi");
 //   LULU_POD_PACKAGE_ID, LULU_INTERIOR_URL, LULU_COVER_URL (facultatifs : par défaut, les PDF du dossier /impression/ du site), LULU_SHIPPING_LEVEL (MAIL par défaut),
 //   CONTACT_EMAIL, SITE_URL,
 //   GELATO_API_KEY, GELATO_PRODUCT_UID (affiche A3 du vision board, à copier depuis le catalogue Gelato),
-//   GELATO_SHIPMENT (facultatif : "normal" par défaut), FICHIER_SECRET (liens signés des PDF)
+//   GELATO_SHIPMENT (facultatif : "normal" par défaut), FICHIER_SECRET (liens signés des PDF),
+//   BREVO_API_KEY (e-mail « vos fichiers » du vision board numérique), MAIL_EXPEDITEUR (facultatif : contact@ankrajlamaison.com)
 const crypto = require("crypto");
 const { lienSigne } = require("./_fichiers");
 
@@ -67,11 +68,14 @@ exports.handler = async (event) => {
     catch (e) { statuts.push("⚠️ Gelato : échec, affiche à commander à la main (" + e.message + ")"); suivi.suivi_statut = "gelato_echec"; console.error(e); }
   }
   if (vbn > 0) {
-    statuts.push("Vision board numérique (" + m.vbn_l + ", " + m.vbn_g + ") : téléchargé par le client sur la page de confirmation");
+    let mail = "";
+    try { await mailFichiers(resume, s.id, vba > 0); mail = "e-mail avec le lien envoyé"; }
+    catch (e) { mail = "⚠️ e-mail non envoyé (" + e.message + ") : le client garde la page de confirmation"; console.error(e); }
+    statuts.push("Vision board numérique (toutes les versions) : page de téléchargement + " + mail);
     if (!suivi.suivi_statut) suivi.suivi_statut = "livree";
   }
   const statut = statuts.join(" · ");
-  resume.vision_board = [vbn ? vbn + " numérique (" + m.vbn_l + ", " + m.vbn_g + ")" : "", vba ? vba + " affiche (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + ");
+  resume.vision_board = [vbn ? vbn + " numérique (toutes les versions)" : "", vba ? vba + " affiche (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + ");
   if (pi) { try { await noterSuivi(pi, suivi); } catch (e) { console.error("Suivi Stripe", e.message); } }
   await noter({ ...resume, statut });
   return { statusCode: 200, body: "ok" };
@@ -151,6 +155,39 @@ async function gelato(resume, adr, c, m, quantite) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error("création " + r.status + " " + JSON.stringify(j).slice(0, 200));
   return j;
+}
+
+// E-mail au client : le lien vers ses fichiers (la page de confirmation, qui vérifie le paiement à chaque visite).
+async function mailFichiers(resume, sessionId, affiche) {
+  if (!process.env.BREVO_API_KEY) throw new Error("BREVO_API_KEY manquante");
+  if (!resume.email) throw new Error("e-mail du client absent");
+  const site = process.env.SITE_URL || "https://ankrajlamaison.com";
+  const lien = site + "/merci.html?commande=" + encodeURIComponent(sessionId);
+  const prenom = String(resume.nom || "").trim().split(/\s+/)[0] || "";
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const html = `<!doctype html><html><body style="margin:0;background:#f2e8d5;font-family:Helvetica,Arial,sans-serif;color:#3b2a20">
+<div style="max-width:520px;margin:0 auto;padding:40px 24px">
+<p style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#8a5230;margin:0 0 18px">Ankraj La Maison</p>
+<h1 style="font-size:30px;line-height:1.1;margin:0 0 18px;color:#2a1d16">Votre vision board est prêt${prenom ? ", " + esc(prenom) : ""}.</h1>
+<p style="font-size:16px;line-height:1.6;margin:0 0 24px">Merci pour votre commande ${esc(resume.numero)}. Vos fichiers vous attendent : les planches A3 et A4, en français et en anglais, en version fille et garçon, l’exemple rempli et le mode d’emploi.</p>
+<p style="margin:0 0 28px"><a href="${lien}" style="display:inline-block;background:#f4b63c;color:#2a1d16;text-decoration:none;font-weight:bold;padding:15px 26px;border-radius:99px">Télécharger mes fichiers</a></p>
+${affiche ? '<p style="font-size:15px;line-height:1.6;margin:0 0 20px">Votre affiche A3 part à l’impression : elle vous sera expédiée avec un numéro de suivi.</p>' : ""}
+<p style="font-size:14px;line-height:1.6;color:#6e5a4a;margin:0 0 6px">Gardez cet e-mail : le lien reste valable pour retélécharger vos fichiers.</p>
+<p style="font-size:14px;line-height:1.6;color:#6e5a4a;margin:0">Une question ? Répondez simplement à ce message.</p>
+</div></body></html>`;
+  const exp = process.env.MAIL_EXPEDITEUR || "contact@ankrajlamaison.com";
+  const r = await fetch((process.env.BREVO_API_BASE || "https://api.brevo.com") + "/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": process.env.BREVO_API_KEY, "Content-Type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: "Ankraj La Maison", email: exp }, replyTo: { email: exp },
+      to: [{ email: resume.email, name: resume.nom || undefined }],
+      subject: "Votre vision board Ankraj est prêt",
+      htmlContent: html,
+      textContent: "Votre vision board est prêt. Téléchargez vos fichiers ici : " + lien + "\nGardez cet e-mail : le lien reste valable pour retélécharger vos fichiers.",
+    }),
+  });
+  if (!r.ok) throw new Error("Brevo " + r.status);
 }
 
 // Enregistre la commande dans Netlify Forms (formulaire « commandes ») → e-mail de notification

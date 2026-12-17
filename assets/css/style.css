@@ -2065,3 +2065,8 @@ html.cart-on {
 .prd__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 1.8rem 2rem 2rem; }
 .prd__foot em { font-style: normal; font-family: var(--hf); font-weight: 900; font-size: 2.4rem; }
 .prd__go { font-size: 1.45rem; font-weight: 600; color: var(--terre); }
+.dl__intro { font-size: 1.5rem; color: var(--encre-douce); margin: -.6rem 0 1.6rem; }
+.dl__seg { display: flex; justify-content: center; gap: .8rem; margin: 0 0 1.2rem; }
+.dl__seg button { padding: .9rem 1.8rem; border-radius: 99px; border: 1.5px solid rgba(59, 42, 32, .2); background: transparent; color: var(--encre); font: inherit; font-size: 1.5rem; cursor: pointer; }
+.dl__seg button[aria-pressed="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+.dl__seg + .dl__list { margin-top: 1.8rem; }

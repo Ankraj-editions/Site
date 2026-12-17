@@ -80,7 +80,7 @@
   <div class="cmd__cart">
    <div class="cmd__cl" data-vb-l="vbn">
     <img src="img/fiche/vb-produit.jpg" alt="" width="52" height="65">
-    <div class="cmd__cl-i"><b>Numérique à imprimer</b><small data-vb-d="vbn">PDF A3 + A4 · téléchargement immédiat</small><span class="cmd__cl-p">5,90 €</span></div>
+    <div class="cmd__cl-i"><b>Numérique à imprimer</b><small data-vb-d="vbn">Français + anglais · fille + garçon · téléchargement immédiat</small><span class="cmd__cl-p">5,90 €</span></div>
     <div class="qty"><button type="button" data-dec="vbn" aria-label="Retirer un vision board numérique">−</button><output data-q="vbn">0</output><button type="button" data-inc="vbn" aria-label="Ajouter un vision board numérique">+</button></div>
    </div>
    <div class="cmd__cl" data-vb-l="vba">
@@ -186,7 +186,8 @@
     /* Vision board */
     var hasVB = cart.vbn.q>0 || cart.vba.q>0;
     document.querySelectorAll('[data-vb-l]').forEach(function(el){ el.hidden = !(cart[el.getAttribute('data-vb-l')].q>0); });
-    ['vbn','vba'].forEach(function(t){ var d=$('[data-vb-d="'+t+'"]'); var o=cart[t]; if(d) d.textContent=(t==='vbn'?'PDF A3 + A4 · téléchargement immédiat':'Livrée en France hexagonale')+' · '+LANG[o.l]+', version '+GENRE[o.g]; });
+    var dn=$('[data-vb-d="vbn"]'); if(dn) dn.textContent='Français + anglais · fille + garçon · téléchargement immédiat';
+    var da=$('[data-vb-d="vba"]'); if(da) da.textContent='Livrée en France hexagonale · '+LANG[cart.vba.l]+', version '+GENRE[cart.vba.g];
     var vh=$('[data-vb-hint]'), vt='';
     if(cart.vba.q>0 && z!=='fr') vt='L’affiche imprimée est livrée en France hexagonale. Pour cette destination, choisissez la version numérique : elle n’est pas comptée dans cette commande.';
     else if(cart.vba.q>0 && total()>0 && amz) vt='';
@@ -226,7 +227,7 @@
     var ok= versAmazon || (items>0 && L<=MAX && renOk);
     go.classList.toggle('is-off',!ok); go.setAttribute('aria-disabled', ok?'false':'true');
     var so=$('.cmd__recap .cmd__sous');
-    if(so){ so.textContent= versAmazon?'Vous finalisez votre commande sur Amazon.':((L>0||a>0)?'Vous saisirez l’adresse à l’étape suivante, sur la page de paiement sécurisé. Aucun frais ajouté ensuite.':'Pas de livraison : vos fichiers s’affichent juste après le paiement.'); so.hidden=(devis && vb===0); }
+    if(so){ so.textContent= versAmazon?'Vous finalisez votre commande sur Amazon.':((L>0||a>0)?'Vous saisirez l’adresse à l’étape suivante, sur la page de paiement sécurisé. Aucun frais ajouté ensuite.':'Pas de livraison : vos fichiers s’affichent juste après le paiement, et le lien vous est envoyé par e-mail.'); so.hidden=(devis && vb===0); }
     var grp=$('[data-grp]'); if(devis && total()>0){grp.hidden=false;} else if(!grp.dataset.force){grp.hidden=true;}
     var ter=$('#g-ter'); if(ter && !ter.dataset.touched) ter.value=NOM[z]||'';
     var ml=$('[data-mailto]'); if(ml){ ml.href='mailto:'+((window.AK&&AK.email)||'contact@ankrajlamaison.com')+'?subject='+encodeURIComponent('Commande groupée Je Grandis'); }
@@ -252,7 +253,7 @@
       if(go.dataset.busy) return; go.dataset.busy=1; var t0=go.textContent; go.textContent='Ouverture du paiement…';
       var sur=livresSurSite(z);
       var corps={zone:z, premium:sur?cart.premium:0, standard:sur?cart.standard:0,
-        vbn:{q:n,l:cart.vbn.l,g:cart.vbn.g}, vba:{q:a,l:cart.vba.l,g:cart.vba.g}, renonciation: n>0 && $('[data-renonce-cb]').checked};
+        vbn:{q:n}, vba:{q:a,l:cart.vba.l,g:cart.vba.g}, renonciation: n>0 && $('[data-renonce-cb]').checked};
       fetch('/.netlify/functions/commande',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps)})
         .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
         .then(function(x){ if(x.ok&&x.j.url){location.href=x.j.url;} else {throw new Error(x.j.erreur||'');} })

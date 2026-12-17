@@ -48,8 +48,11 @@
 <div class="dl" data-dl hidden>
  <p class="kicker">Mon Vision Board</p>
  <h2>Vos fichiers à télécharger</h2>
+ <p class="dl__intro">Toutes les versions sont à vous. Choisissez, puis téléchargez.</p>
+ <div class="dl__seg" role="group" aria-label="Langue"><button type="button" data-dl-l="fr" aria-pressed="true">Français</button><button type="button" data-dl-l="en" aria-pressed="false">English</button></div>
+ <div class="dl__seg" role="group" aria-label="Version"><button type="button" data-dl-g="fille" aria-pressed="true">Fille</button><button type="button" data-dl-g="garcon" aria-pressed="false">Garçon</button></div>
  <ul class="dl__list" data-dl-list></ul>
- <p class="dl__note">Ajoutez cette page à vos favoris : le lien reste valable pour retélécharger vos fichiers.</p>
+ <p class="dl__note">Le lien vous est aussi envoyé par e-mail : il reste valable pour retélécharger vos fichiers.</p>
 </div>
 <p class="dl__wait" data-dl-wait hidden>Le paiement est en cours de validation… vos fichiers apparaîtront ici dans un instant.</p>
 <div class="btns"><a class="btn btn--terre" href="./">Retour à l’accueil</a><a class="btn btn--ghost" href="#" data-ig target="_blank" rel="noopener">Nous suivre sur Instagram</a></div></div></section>
@@ -66,10 +69,19 @@
       q('[data-dl-wait]').hidden=true;
       var t=q('[data-merci-txt]');
       if(!j.vb){ if(j.affiche && t) t.textContent='Votre reçu arrive par e-mail. Votre affiche part à l’impression : elle sera expédiée avec un numéro de suivi.'; return; }
-      var ul=q('[data-dl-list]'), h='';
-      j.fichiers.forEach(function(f){ h+='<li><a class="btn btn--ghost" href="'+api+'&f='+encodeURIComponent(f.f)+'">'+f.nom+'</a></li>'; });
-      h+='<li><a class="btn btn--ghost" href="'+j.guide+'" target="_blank" rel="noopener">'+(j.langue==='en'?'Guide for parents (PDF)':'Mode d’emploi pour les parents')+'</a></li>';
-      ul.innerHTML=h; q('[data-dl]').hidden=false;
+      var L='fr', G='fille', ul=q('[data-dl-list]');
+      function rendu(){
+        var h='';
+        j.fichiers.filter(function(f){ return f.l===L && (!f.g || f.g===G); }).forEach(function(f){
+          h+='<li><a class="btn btn--ghost" href="'+api+'&f='+encodeURIComponent(f.f)+'">'+f.nom+'</a></li>'; });
+        h+='<li><a class="btn btn--ghost" href="'+j.guides[L]+'" target="_blank" rel="noopener">'+(L==='en'?'Guide for parents':'Mode d’emploi pour les parents')+'</a></li>';
+        ul.innerHTML=h;
+        document.querySelectorAll('[data-dl-l]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-dl-l')===L); });
+        document.querySelectorAll('[data-dl-g]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-dl-g')===G); });
+      }
+      document.querySelectorAll('[data-dl-l]').forEach(function(b){ b.addEventListener('click',function(){ L=b.getAttribute('data-dl-l'); rendu(); }); });
+      document.querySelectorAll('[data-dl-g]').forEach(function(b){ b.addEventListener('click',function(){ G=b.getAttribute('data-dl-g'); rendu(); }); });
+      rendu(); q('[data-dl]').hidden=false;
       if(t) t.textContent='Votre reçu arrive par e-mail. Votre vision board est prêt : téléchargez-le ci-dessous.';
     }).catch(function(){});
   }
