@@ -42,7 +42,7 @@ exports.handler = async (event) => {
     catch (e) { console.error("Lecture du paiement", e.message); }
   }
 
-  const numero = numeroCommande(s.id);
+  const numero = (m.numero && /^AK-[0-9A-Z-]{6,20}$/.test(m.numero)) ? m.numero : numeroCommande(s.id);
   // On marque tout de suite le paiement (avant Lulu) pour bloquer un éventuel doublon d'avis Stripe.
   if (pi) { try { await noterSuivi(pi, { numero, suivi_statut: "en_cours" }); } catch (e) { console.error("Suivi Stripe", e.message); } }
   const resume = {
@@ -69,7 +69,9 @@ exports.handler = async (event) => {
   }
   if (vbn > 0) {
     let mail = "";
-    try { await mailFichiers(resume, s.id, vba > 0); mail = "e-mail avec le lien envoyé"; }
+    // E-mail facultatif : sans Brevo, le client garde son n° de commande pour retrouver ses fichiers (fichiers.html).
+    if (!process.env.BREVO_API_KEY) mail = "pas d'e-mail (Brevo non activé) : le client retrouve ses fichiers avec son n° de commande";
+    else try { await mailFichiers(resume, s.id, vba > 0); mail = "e-mail avec le lien envoyé"; }
     catch (e) { mail = "⚠️ e-mail non envoyé (" + e.message + ") : le client garde la page de confirmation"; console.error(e); }
     statuts.push("Vision board numérique (toutes les versions) : page de téléchargement + " + mail);
     if (!suivi.suivi_statut) suivi.suivi_statut = "livree";
@@ -172,7 +174,7 @@ async function mailFichiers(resume, sessionId, affiche) {
 <p style="font-size:16px;line-height:1.6;margin:0 0 24px">Merci pour votre commande ${esc(resume.numero)}. Vos fichiers vous attendent : les planches A3 et A4, en français et en anglais, en version fille et garçon, l’exemple rempli et le mode d’emploi.</p>
 <p style="margin:0 0 28px"><a href="${lien}" style="display:inline-block;background:#f4b63c;color:#2a1d16;text-decoration:none;font-weight:bold;padding:15px 26px;border-radius:99px">Télécharger mes fichiers</a></p>
 ${affiche ? '<p style="font-size:15px;line-height:1.6;margin:0 0 20px">Votre affiche A3 part à l’impression : elle vous sera expédiée avec un numéro de suivi.</p>' : ""}
-<p style="font-size:14px;line-height:1.6;color:#6e5a4a;margin:0 0 6px">Gardez cet e-mail : le lien reste valable pour retélécharger vos fichiers.</p>
+<p style="font-size:14px;line-height:1.6;color:#6e5a4a;margin:0 0 6px">Gardez cet e-mail. Vous pouvez aussi retrouver vos fichiers sur ${site}/fichiers.html avec votre adresse e-mail et votre numéro de commande ${esc(resume.numero)}.</p>
 <p style="font-size:14px;line-height:1.6;color:#6e5a4a;margin:0">Une question ? Répondez simplement à ce message.</p>
 </div></body></html>`;
   const exp = process.env.MAIL_EXPEDITEUR || "contact@ankrajlamaison.com";
@@ -184,7 +186,7 @@ ${affiche ? '<p style="font-size:15px;line-height:1.6;margin:0 0 20px">Votre aff
       to: [{ email: resume.email, name: resume.nom || undefined }],
       subject: "Votre vision board Ankraj est prêt",
       htmlContent: html,
-      textContent: "Votre vision board est prêt. Téléchargez vos fichiers ici : " + lien + "\nGardez cet e-mail : le lien reste valable pour retélécharger vos fichiers.",
+      textContent: "Votre vision board est prêt. Téléchargez vos fichiers ici : " + lien + "\nGardez cet e-mail. Vous pouvez aussi retrouver vos fichiers sur " + site + "/fichiers.html avec votre adresse e-mail et votre numéro de commande " + resume.numero + ".",
     }),
   });
   if (!r.ok) throw new Error("Brevo " + r.status);

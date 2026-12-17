@@ -5,6 +5,7 @@
 //   STRIPE_SECRET_KEY, STRIPE_PRICE_BLANC (édition premium), SITE_URL
 // Le standard et le vision board sont facturés en price_data (pas besoin de Price Stripe dédié).
 const { ZONES, PRIX, VB, vbLigne, valider, livraisonPanier } = require("./_regles");
+const { nouveauNumero } = require("./_suivi");
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return { statusCode: 405, body: "Méthode non autorisée" };
@@ -75,6 +76,12 @@ exports.handler = async (event) => {
     p.set(`metadata[${k}]`, v);
     p.set(`payment_intent_data[metadata][${k}]`, v);
   }
+  // N° de commande : sur la session (lu par la page merci et l'avis Stripe) et dans la description du paiement,
+  // que Stripe reprend sur le reçu envoyé au client. Pas dans les metadata du paiement : l'avis Stripe s'en sert
+  // pour savoir qu'une commande est déjà traitée.
+  const numero = nouveauNumero();
+  p.set("metadata[numero]", numero);
+  p.set("payment_intent_data[description]", "Commande " + numero + " · Ankraj La Maison");
   p.set("success_url", site + "/merci.html?commande={CHECKOUT_SESSION_ID}");
   p.set("cancel_url", site + "/commande.html");
 

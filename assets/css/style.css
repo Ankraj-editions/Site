@@ -2070,3 +2070,22 @@ html.cart-on {
 .dl__seg button { padding: .9rem 1.8rem; border-radius: 99px; border: 1.5px solid rgba(59, 42, 32, .2); background: transparent; color: var(--encre); font: inherit; font-size: 1.5rem; cursor: pointer; }
 .dl__seg button[aria-pressed="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
 .dl__seg + .dl__list { margin-top: 1.8rem; }
+
+/* Merci : numéro de commande à noter (préfixé .center-page pour passer devant .center-page p) */
+.center-page .num { margin: 2.4rem auto 2.4rem; max-width: 52rem; padding: 2.2rem 2.2rem 2rem; border-radius: 2rem; background: var(--encre); color: var(--papier); text-align: left; }
+.center-page .num__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem; }
+.center-page .num__row--mail { margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid rgba(244, 235, 219, .18); }
+.center-page .num p { max-width: none; }
+.center-page .num .num__l { margin: 0 0 .5rem; font-size: 1.2rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(244, 235, 219, .72); }
+.center-page .num .num__v { margin: 0; font-family: var(--hf); font-size: clamp(2.2rem, 6.8vw, 3.4rem); font-weight: 800; letter-spacing: .01em; line-height: 1.1; color: var(--soleil); white-space: nowrap; }
+.center-page .num .num__m { margin: 0; font-size: 1.7rem; font-weight: 600; color: #f4ebdb; word-break: break-all; }
+.center-page .num__copy { flex: none; padding: .9rem 1.6rem; border-radius: 99px; border: 1.5px solid rgba(244, 235, 219, .5); background: transparent; color: #f4ebdb; font: inherit; font-size: 1.4rem; cursor: pointer; }
+.center-page .num .num__note { margin: 1.8rem 0 0; font-size: 1.5rem; line-height: 1.5; color: rgba(244, 235, 219, .9); }
+.center-page .num .num__note b { color: #f4ebdb; }
+/* Retrouver mes fichiers */
+.center-page .rf { margin: 2.4rem auto 0; max-width: 44rem; text-align: left; }
+.center-page .rf .field { margin-bottom: 1.4rem; }
+.center-page .rf .btn { width: 100%; justify-content: center; }
+.center-page .rf .rf__err { min-height: 0; margin: 1.2rem 0 0; font-size: 1.5rem; color: #a3412a; }
+.center-page .rf .rf__err:empty { display: none; }
+.center-page .rf .rf__aide { margin: 2rem 0 0; font-size: 1.4rem; }

@@ -10,6 +10,10 @@ const fake = http.createServer(async (req, res) => {
   let body = ""; for await (const c of req) body += c;
   const u = new URL(req.url, "http://x"), send = (c, o) => { res.writeHead(c, { "Content-Type": "application/json" }); res.end(JSON.stringify(o)); };
   if (u.pathname === "/v1/checkout/sessions" && req.method === "POST") { STRIPE_CREES.push(new URLSearchParams(body)); return send(200, { url: "https://checkout.stripe.test/x" }); }
+  if (u.pathname === "/v1/checkout/sessions" && req.method === "GET") {
+    const e = u.searchParams.get("customer_details[email]");
+    return send(200, { data: Object.values(SESS).filter((s) => s.customer_details && s.customer_details.email === e) });
+  }
   if (u.pathname.startsWith("/v1/checkout/sessions/")) { const s = SESS[decodeURIComponent(u.pathname.split("/")[4])]; return s ? send(200, s) : send(404, { error: { message: "no session" } }); }
   if (u.pathname.startsWith("/v1/payment_intents/")) {
     const p = PI[u.pathname.split("/")[3]]; if (!p) return send(404, { error: { message: "no pi" } });
@@ -59,6 +63,8 @@ fake.listen(4568, async () => {
   ok(p.get("line_items[0][price_data][unit_amount]") === "590" && /numérique/.test(p.get("line_items[0][price_data][product_data][name]")), "numérique : 5,90 €");
   ok(p.get("metadata[vbn]") === "1" && /fille \+ garçon/.test(p.get("line_items[0][price_data][product_data][name]")) && /^oui /.test(p.get("metadata[renonciation]")), "numérique : toutes les versions + case de rétractation enregistrée");
   ok(p.get("excluded_payment_method_types[0]") === "klarna", "moins de 30 € : pas de Klarna");
+  ok(/^AK-\d{6}-[2-9A-HJKMNP-Z]{5}$/.test(p.get("metadata[numero]") || "") && p.get("payment_intent_data[description]") === "Commande " + p.get("metadata[numero]") + " · Ankraj La Maison", "n° de commande court donné au paiement + repris sur le reçu Stripe");
+  ok(!p.has("payment_intent_data[metadata][numero]"), "n° pas dans les metadata du paiement (sinon l'avis Stripe croirait la commande déjà traitée)");
   r = await post({ zone: "fr", vba: { q: 2, l: "en", g: "garcon" } }); p = STRIPE_CREES.at(-1);
   ok(r.statusCode === 200 && p.get("line_items[0][price_data][unit_amount]") === "1290" && p.get("line_items[0][quantity]") === "2", "affiche : 2 × 12,90 €");
   ok(p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "490" && p.get("shipping_address_collection[allowed_countries][0]") === "FR", "affiche : livraison 4,90 € en France hexagonale");
@@ -77,12 +83,18 @@ fake.listen(4568, async () => {
   const sign = (b) => { const t = Math.floor(Date.now() / 1000); return "t=" + t + ",v1=" + crypto.createHmac("sha256", "whsec_test").update(t + "." + b).digest("hex"); };
   const avis = (s) => { const b = JSON.stringify({ type: "checkout.session.completed", data: { object: s } }); return wh.handler({ headers: { "stripe-signature": sign(b) }, body: b }); };
 
-  const num = mk("NUMxxxxxxxx1", { vbn: "1", vba: "0", premium: "0", standard: "0" });
+  const num = mk("NUMxxxxxxxx1", { vbn: "1", vba: "0", premium: "0", standard: "0", numero: "AK-261217-7F2QK" });
   r = await avis(num);
   ok(r.statusCode === 200 && PI[num.payment_intent].metadata.suivi_statut === "livree" && GELATO.length === 0, "numérique seul : commande « livrée », rien chez Gelato ni TheBookEdition");
   const ml = MAILS[0] || { to: [{}], sender: {} };
   ok(MAILS.length === 1 && ml.to[0].email === "client@ex.fr" && ml.sender.email === "contact@ankrajlamaison.com", "numérique : e-mail envoyé au client, depuis contact@ankrajlamaison.com");
   ok(ml.htmlContent.includes("/merci.html?commande=" + num.id) && ml.htmlContent.includes("Awa"), "e-mail : lien vers ses fichiers + prénom");
+  ok(PI[num.payment_intent].metadata.numero === "AK-261217-7F2QK" && ml.htmlContent.includes("AK-261217-7F2QK") && ml.htmlContent.includes("/fichiers.html"), "le n° donné au paiement est gardé (suivi + e-mail)");
+  delete process.env.BREVO_API_KEY;
+  const num3 = mk("NUMxxxxxxx10", { vbn: "1", vba: "0", numero: "AK-261217-ABCDE" });
+  const avant = MAILS.length; r = await avis(num3);
+  ok(r.statusCode === 200 && MAILS.length === avant && PI[num3.payment_intent].metadata.suivi_statut === "livree" && !/⚠️/.test(PI[num3.payment_intent].metadata.suivi || ""), "sans Brevo : vente OK, pas d'e-mail, pas d'alerte");
+  process.env.BREVO_API_KEY = "brevo_test";
   brevoEnPanne = true;
   const num2 = mk("NUMxxxxxxxx9", { vbn: "1", vba: "0" });
   r = await avis(num2);
@@ -122,6 +134,23 @@ fake.listen(4568, async () => {
   ok(r.statusCode === 404, "n° de commande inconnu : refusé");
   r = await get(dl, { commande: "../../etc" });
   ok(r.statusCode === 400, "n° de commande mal formé : refusé");
+
+  j = JSON.parse((await get(dl, { commande: num.id })).body);
+  ok(j.numero === "AK-261217-7F2QK" && j.email === "client@ex.fr", "page merci : n° de commande et e-mail affichés");
+  const cherche = (d) => dl.handler({ httpMethod: "POST", body: JSON.stringify(d) });
+  r = await cherche({ email: "client@ex.fr", numero: " ak-261217-7f2qk " }); j = JSON.parse(r.body);
+  ok(r.statusCode === 200 && j.commande === num.id, "Retrouver mes fichiers : e-mail + n° (minuscules, espaces) → commande retrouvée");
+  r = await cherche({ email: "Client@Ex.fr", numero: "AK-261217-7F2QK" });
+  ok(r.statusCode === 200, "Retrouver : e-mail tapé avec des majuscules → retrouvé quand même");
+  r = await cherche({ email: "client@ex.fr", numero: "AK-261217-7F2QX" });
+  ok(r.statusCode === 404 && !JSON.parse(r.body).commande, "Retrouver : bon e-mail, mauvais n° → refusé");
+  r = await cherche({ email: "autre@ex.fr", numero: "AK-261217-7F2QK" });
+  ok(r.statusCode === 404, "Retrouver : bon n°, autre e-mail → refusé");
+  impaye.metadata.numero = "AK-261217-IMPAY"; impaye.payment_status = "unpaid";
+  r = await cherche({ email: "client@ex.fr", numero: "AK-261217-IMPAY" });
+  ok(r.statusCode === 404, "Retrouver : commande non payée → refusée");
+  r = await cherche({ email: "pas-un-mail", numero: "AK-1" });
+  ok(r.statusCode === 400, "Retrouver : saisie invalide → message clair");
 
   // 5. Liens signés pour Gelato
   const u = new URL(lienSigne("a3-fr-fille")), qs = Object.fromEntries(u.searchParams);

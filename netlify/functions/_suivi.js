@@ -29,7 +29,15 @@ function noterSuivi(paymentIntentId, champs) {
   return stripe("/v1/payment_intents/" + paymentIntentId, { methode: "POST", donnees: d });
 }
 
-// N° de commande court et lisible, ex. AK-261203-7F2Q (date + fin du n° Stripe).
+// N° de commande donné au client avant le paiement, ex. AK-261217-7F2QK (date + 5 caractères tirés au hasard,
+// sans les signes qui se confondent : 0/O, 1/I/L). Il sert, avec l'e-mail, à retrouver ses fichiers.
+function nouveauNumero(date = new Date()) {
+  const A = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", b = require("crypto").randomBytes(5);
+  let x = ""; for (const o of b) x += A[o % A.length];
+  return "AK-" + date.toISOString().slice(2, 10).replace(/-/g, "") + "-" + x;
+}
+
+// Ancien format (commandes créées avant le n° donné au paiement) : date + fin du n° Stripe.
 function numeroCommande(sessionId, date = new Date()) {
   const j = date.toISOString().slice(2, 10).replace(/-/g, "");
   return "AK-" + j + "-" + sessionId.replace(/[^A-Za-z0-9]/g, "").slice(-4).toUpperCase();
@@ -72,4 +80,4 @@ const LULU_FR = {
 };
 const LULU_FINI = ["SHIPPED", "REJECTED", "CANCELED"];
 
-module.exports = { stripe, noterSuivi, numeroCommande, luluJeton, luluEtat, LULU_FR, LULU_FINI };
+module.exports = { stripe, noterSuivi, numeroCommande, nouveauNumero, luluJeton, luluEtat, LULU_FR, LULU_FINI };
