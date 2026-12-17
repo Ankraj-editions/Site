@@ -46,6 +46,9 @@ function livraisonPanier(zone, sousTotal) {
 // Livraison de l'affiche : un seul prix par commande, quelle que soit la quantité (Gelato : +0,25 € par affiche en plus).
 // Pays par zone : ceux où Gelato livre ce poster (pas les États-Unis ni le Royaume-Uni, vérifié par Andy le 17/12/2026).
 const VB = {
+  // Affiche imprimée retirée de la vente le 17/12/2026 (choix d'Andy : marges trop faibles après cotisations).
+  // Le code reste prêt : passer à true pour la rouvrir (et remettre les textes du site).
+  afficheEnVente: false,
   prix: { numerique: 590, affiche: 1490 },
   portAffiche: { fr: 690, om1: 990, om2: 990, af: 990, ww: 990 },
   delaiAffiche: { fr: [4, 8], om1: [8, 15], om2: [12, 20], af: [12, 20], ww: [6, 12] },
@@ -87,6 +90,7 @@ function valider({ zone, premium, standard, vbn, vba, renonciation }) {
   if (livres + n + a < 1) return "Votre panier est vide.";
   if (livres > MAX_TOTAL) return "6 exemplaires au maximum par commande.";
   if (livres > 0 && !ZONES[zone]) return "Destination non prise en charge.";
+  if (a > 0 && !VB.afficheEnVente) return "L’affiche imprimée n’est pas disponible pour le moment. Choisissez la version numérique.";
   if (a > 0 && !VB.zonesAffiche.includes(zone)) return "Choisissez une destination pour l’affiche.";
   // Livres + affiche : même adresse, deux colis (les livres en Outre-mer seulement, la France passe par Amazon).
   if (a > 0 && livres > 0 && zone !== "om1") return "Les livres et l’affiche ne peuvent pas être livrés ensemble vers cette destination.";

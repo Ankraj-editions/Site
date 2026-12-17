@@ -41,6 +41,7 @@ fake.listen(4568, async () => {
     GELATO_API_KEY: "gelato_test", BREVO_API_KEY: "brevo_test", BREVO_API_BASE: "http://127.0.0.1:4568", GELATO_PRODUCT_UID: "flat_a3_test_uid", FICHIER_SECRET: "une-longue-phrase-secrete-de-test",
   });
   const F = (n) => require(SITE + "/netlify/functions/" + n + ".js");
+  const R = F("_regles"); R.VB.afficheEnVente = true; // les tests de l’affiche restent valables si on la rouvre
   const { valider } = F("_regles"), commande = F("commande"), wh = F("stripe-webhook"), dl = F("telechargement"), fichier = F("fichier"), { lienSigne } = F("_fichiers");
   const ok = (c, m) => { console.log((c ? "✅ " : "❌ ") + m); if (!c) process.exitCode = 1; };
   const post = (d) => commande.handler({ httpMethod: "POST", body: JSON.stringify(d) });
@@ -56,6 +57,9 @@ fake.listen(4568, async () => {
   ok(/langue/.test(valider({ zone: "fr", vba: { q: 1, l: "de", g: "fille" } })), "affiche : langue inconnue → refusée");
   ok(/langue/.test(valider({ zone: "fr", vba: { q: 1 } })), "affiche sans langue ni version → refusée");
   ok(/vide/.test(valider({ zone: "om1" })), "panier vide → refusé");
+  R.VB.afficheEnVente = false;
+  ok(/pas disponible/.test(valider({ zone: "fr", vba: { q: 1, l: "fr", g: "fille" } })), "affiche retirée de la vente → refusée");
+  R.VB.afficheEnVente = true;
   ok(/un seul exemplaire/.test(valider({ vbn: { q: 2 }, renonciation: true })), "numérique × 2 → refusé (un seul accès suffit)");
   ok(valider({ zone: "om1", premium: 1, vbn: { q: 1, l: "fr", g: "fille" }, renonciation: true }) === null, "livre Outre-mer + vision board numérique → accepté");
 

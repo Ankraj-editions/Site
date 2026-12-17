@@ -297,7 +297,7 @@
   });
   /* Chargement : panier enregistré, puis éventuels paramètres d'adresse (?premium=…&standard=…) */
   var st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){}
-  ['vbn','vba'].forEach(function(t){ if(st[t]&&st[t].q>0){ cart[t]={q:Math.min(t==='vbn'?MAXVBN:MAXVB,+st[t].q||0),l:st[t].l==='en'?'en':'fr',g:st[t].g==='garcon'?'garcon':'fille'}; } });
+  ['vbn'].forEach(function(t){ /* affiche retirée de la vente : seul le numérique est repris */ if(st[t]&&st[t].q>0){ cart[t]={q:Math.min(t==='vbn'?MAXVBN:MAXVB,+st[t].q||0),l:st[t].l==='en'?'en':'fr',g:st[t].g==='garcon'?'garcon':'fille'}; } });
   cart.premium=Math.max(0,+st.premium||0); cart.standard=Math.max(0,+st.standard||0);
   var qp=new URLSearchParams(location.search);
   var ip=+(qp.get('premium')||0), is=+(qp.get('standard')||0);
