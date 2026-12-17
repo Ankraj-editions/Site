@@ -107,10 +107,17 @@
         var dz = $("#dlg-zone");
         if (!dz || !dz.showModal) return;
         e.preventDefault();
+        var z = window.akZoneProbable ? window.akZoneProbable() : "fr";
         var amz = $("[data-zone-amz]", dz);
         if (amz && amzUrl) amz.href = withUtm(amzUrl);
         var om = $("[data-zone-om]", dz);
-        if (om) om.href = omUrl;
+        if (om) om.href = omUrl + (omUrl.indexOf("?") > -1 ? "&" : "?") + "zone=om1";
+        var au = $("[data-zone-autre]", dz);
+        if (au) au.href = "commande.html?zone=" + (z === "om2" || z === "af" ? z : "ww") + (kind === "standard" ? "&standard=1" : "");
+        /* Destination probable (fuseau horaire de l'appareil) mise en avant, sans rien bloquer */
+        if (amz) amz.classList.toggle("is-sugg", z === "fr");
+        if (om) om.classList.toggle("is-sugg", z === "om1");
+        if (au) au.classList.toggle("is-sugg", z === "om2" || z === "af" || z === "ww");
         dz.showModal();
       });
       return;
@@ -678,6 +685,22 @@
   document.querySelectorAll('input[name="ed"]').forEach(function (r) { r.addEventListener("change", maj); });
   maj();
 })();
+
+/* ---------- Destination probable, d'après le fuseau horaire de l'appareil ----------
+   Aucune autorisation demandée, aucun appel extérieur, rien n'est enregistré :
+   on se contente de présélectionner une destination, que la personne peut toujours changer. */
+window.akZoneProbable = function () {
+  var tz = "";
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  var OM1 = ["America/Martinique", "America/Guadeloupe", "America/Cayenne", "Indian/Reunion", "Indian/Mayotte", "America/St_Barthelemy", "America/Marigot"];
+  var OM2 = ["Pacific/Tahiti", "Pacific/Noumea", "Pacific/Wallis", "Pacific/Marquesas", "Pacific/Gambier"];
+  var AF = ["Africa/Dakar", "Africa/Douala", "Africa/Abidjan", "Africa/Porto-Novo", "Africa/Brazzaville", "Africa/Kinshasa", "Africa/Lubumbashi"];
+  if (OM1.indexOf(tz) > -1) return "om1";
+  if (OM2.indexOf(tz) > -1) return "om2";
+  if (AF.indexOf(tz) > -1) return "af";
+  if (tz === "Europe/Paris" || tz === "Europe/Monaco" || !tz) return "fr";
+  return "ww";
+};
 
 /* ---------- Panier du site (vision board + livres Outre-mer) ----------
    Le panier est gardé dans ce navigateur (clé akPanier, écrite par commande.html et vision-board.html).

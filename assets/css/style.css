@@ -2040,3 +2040,28 @@ html.cart-on {
 .dl__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
 .dl__list .btn { width: 100%; justify-content: center; }
 .dl__note, .dl__wait { font-size: 1.35rem; color: var(--encre-douce); margin-top: 1.4rem; }
+
+/* ===== Fenêtre « Où vous faire livrer ? » : destination probable mise en avant ===== */
+.dlg--zone .zone-opt.is-sugg { order: -1; border: 1.5px solid var(--terre); box-shadow: 0 10px 24px -16px rgba(59, 42, 32, 0.55); }
+.dlg--zone .zone-opt.is-sugg b::after { content: "Selon votre position"; display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: var(--soleil); color: var(--encre); font-family: var(--bf); font-size: 11px; font-weight: 600; letter-spacing: .02em; vertical-align: 2px; }
+.dlg--zone .zone-autre a.is-sugg { font-weight: 700; color: var(--terre); }
+.cmd__auto { font-size: 1.35rem; color: var(--encre-douce); margin: -0.4rem 0 1.2rem; }
+
+/* ===== Page « Nos produits » ===== */
+.prds__head { padding: 6rem 0 3rem; text-align: center; }
+.prds__head h1 { font-family: var(--hf); font-weight: 900; font-size: clamp(5rem, 9vw, 9.6rem); letter-spacing: -.035em; line-height: .95; margin: .6rem 0 1.6rem; }
+.prds__head h1 em { font-style: normal; color: var(--terre); }
+.prds__lead { font-size: 1.7rem; color: var(--encre-douce); max-width: 46rem; margin: 0 auto; }
+.prds__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 2.4rem; padding-bottom: 10rem; }
+.prd { position: relative; display: flex; flex-direction: column; border-radius: 2.2rem; background: var(--papier); color: var(--encre); text-decoration: none; overflow: hidden; border: 1.5px solid rgba(59, 42, 32, .1); transition: transform .18s cubic-bezier(.23,1,.32,1), box-shadow .2s; }
+@media (hover: hover) and (pointer: fine) { .prd:hover { transform: translateY(-3px); box-shadow: 0 24px 44px -28px rgba(42, 29, 22, .8); } }
+.prd__img { display: block; aspect-ratio: 4 / 5; background: var(--chocolat); }
+.prd__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prd__badge { position: absolute; top: 1.4rem; left: 1.4rem; z-index: 1; padding: .5rem 1.1rem; border-radius: 99px; background: var(--soleil); color: var(--encre); font-size: 1.2rem; font-weight: 600; }
+.prd__t { display: block; padding: 2rem 2rem 0; }
+.prd__t small { display: block; font-size: 1.15rem; letter-spacing: .16em; text-transform: uppercase; color: var(--encre-douce); }
+.prd__t b { display: block; font-family: var(--hf); font-weight: 900; font-size: 2.6rem; letter-spacing: -.02em; line-height: 1.05; margin: .6rem 0 .8rem; }
+.prd__t > span { display: block; font-size: 1.45rem; line-height: 1.5; color: var(--encre-douce); }
+.prd__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 1.8rem 2rem 2rem; }
+.prd__foot em { font-style: normal; font-family: var(--hf); font-weight: 900; font-size: 2.4rem; }
+.prd__go { font-size: 1.45rem; font-weight: 600; color: var(--terre); }

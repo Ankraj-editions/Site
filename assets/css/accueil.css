@@ -3162,3 +3162,26 @@ div.akh-in {
 .dlg-ed__c .amz-note{text-align:center}
 .gros-note{text-align:center;font-size:1.5rem;margin:3.2rem auto 0;opacity:.9}
 .gros-note a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.3em}
+
+/* ===== Accueil : section « Mon Vision Board » ===== */
+.akh-vb { position: relative; background: radial-gradient(120% 90% at 70% 40%, #2f2119 0%, var(--choc) 55%, var(--night, #17100a) 100%); color: var(--cream); padding: 14rem 5rem; overflow: hidden; isolation: isolate; }
+.akh-vb::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.akh-vb__in { max-width: 118rem; margin: 0 auto; display: grid; grid-template-columns: 1.05fr .95fr; gap: 6rem; align-items: center; }
+.akh-vb .akh-kicker { color: #e7b654; opacity: 1; }
+.akh-vb .akh-vb__h { color: #f4ebdb; font-family: var(--hf); font-weight: 900; font-size: clamp(5.2rem, 9vw, 11rem); line-height: .92; letter-spacing: -.035em; margin: 0 0 2.6rem; }
+.akh-vb .akh-vb__h span { color: #e7b654; }
+.akh-vb .akh-body { opacity: .82; }
+.akh-vb__opts { list-style: none; margin: 0 0 1.6rem; padding: 0; display: grid; gap: 1.2rem; max-width: 52rem; }
+.akh-vb__opts a { display: grid; grid-template-columns: 1fr auto; column-gap: 1.6rem; align-items: center; padding: 1.6rem 2rem; border: 1px solid rgba(244, 235, 219, .22); border-radius: 1.6rem; color: var(--cream); text-decoration: none; transition: border-color .2s, background .2s, transform .16s cubic-bezier(.23,1,.32,1); }
+.akh-vb__opts b { font-family: var(--hf); font-weight: 900; font-size: 2.2rem; letter-spacing: -.015em; }
+.akh-vb__opts small { grid-column: 1; font-size: 1.3rem; opacity: .7; margin-top: .2rem; }
+.akh-vb__opts em { grid-column: 2; grid-row: 1 / span 2; font-style: normal; font-family: var(--hf); font-weight: 900; font-size: 2.4rem; color: #e7b654; }
+@media (hover: hover) and (pointer: fine) { .akh-vb__opts a:hover { border-color: #e7b654; background: rgba(244, 235, 219, .05); transform: translateY(-2px); } }
+.akh-vb__note { font-size: 1.35rem; opacity: .6; margin: 0; }
+.akh-vb__vis { display: block; transform: rotate(-2.5deg); border-radius: 2rem; overflow: hidden; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9); }
+.akh-vb__vis img { width: 100%; height: auto; display: block; }
+@media (max-width: 860px) {
+  .akh-vb { padding: 10rem 2.4rem; }
+  .akh-vb__in { grid-template-columns: 1fr; gap: 4.8rem; }
+  .akh-vb__vis { order: -1; max-width: 42rem; margin: 0 auto; }
+}
