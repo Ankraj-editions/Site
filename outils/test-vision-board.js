@@ -78,6 +78,10 @@ fake.listen(4568, async () => {
   r = await post({ zone: "om1", premium: 1, vbn: { q: 1 }, renonciation: true }); p = STRIPE_CREES.at(-1);
   ok(r.statusCode === 200 && p.get("line_items[0][price]") === "price_premium" && p.get("line_items[1][price_data][unit_amount]") === "590", "panier mixte : premium + vision board");
   ok(p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "390" && p.get("shipping_address_collection[allowed_countries][0]") === "GP", "panier mixte : livraison Outre-mer des livres (3,90 €)");
+  r = await post({ zone: "om1", standard: 1, vbn: { q: 1 }, renonciation: true }); p = STRIPE_CREES.at(-1);
+  ok(r.statusCode === 200 && p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "390", "standard + vision board numérique (19,80 €) aux Antilles : livraison 3,90 €");
+  r = await post({ zone: "om1", standard: 1 }); p = STRIPE_CREES.at(-1);
+  ok(r.statusCode === 200 && p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "590", "standard seul (13,90 €) aux Antilles : livraison 5,90 €");
   r = await post({ zone: "om1", vba: { q: 1, l: "fr", g: "fille" } }); p = STRIPE_CREES.at(-1);
   ok(r.statusCode === 200 && p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "990" && p.get("shipping_address_collection[allowed_countries][1]") === "MQ", "affiche seule vers les Antilles : 9,90 €");
   r = await post({ zone: "ww", vba: { q: 1, l: "en", g: "fille" } }); p = STRIPE_CREES.at(-1);

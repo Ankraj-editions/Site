@@ -200,7 +200,7 @@
     var vb=n+a, items=L+vb;
     var sl= surSite ? cart.premium*PRIX.premium+cart.standard*PRIX.standard : 0;
     var sv= n*PRIX.vbn + a*PRIX.vba;
-    var livL= L>0 ? (sl>=SEUIL?3.90:5.90) : 0, livA= a>0 ? (PORT_AFFICHE[z]||PORT_AFFICHE.ww) : 0, liv=livL+livA; /* livres et affiche : deux colis */
+    var livL= L>0 ? ((sl+n*PRIX.vbn)>=SEUIL?3.90:5.90) : 0, /* seuil : livres + vision board numérique */ livA= a>0 ? (PORT_AFFICHE[z]||PORT_AFFICHE.ww) : 0, liv=livL+livA; /* livres et affiche : deux colis */
 
     /* Livres : panier sur le site seulement pour l'Outre-mer (om1) */
     $('[data-qte-bloc]').hidden = !surSite && !(amz && total()>0);
@@ -236,7 +236,7 @@
     if(surSite){
       if(total()===0 && !hasVB) ht='Ajoutez au moins un livre à votre panier.';
       else if(total()>=MAX) ht='6 exemplaires maximum par commande.';
-      else if(L>0 && sl<SEUIL) ht='Livraison 5,90 € · elle passe à 3,90 € dès 19 € de livres. Ajoutez un livre !';
+      else if(L>0 && (sl+n*PRIX.vbn)<SEUIL) ht='Livraison 5,90 € · elle passe à 3,90 € dès 19 € d’achats. Ajoutez le vision board ou un livre !';
     }
     h.textContent=ht; h.hidden=!ht;
 

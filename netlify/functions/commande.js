@@ -45,7 +45,8 @@ exports.handler = async (event) => {
   if (vba.q > 0) portAff = VB.portAffiche[d.zone];
   if (livres > 0) {
     const z = ZONES[d.zone];
-    livraison = livraisonPanier(d.zone, premium * PRIX.premium + standard * PRIX.standard);
+    // Seuil de 19 € : livres + vision board numérique (choix d'Andy, 17/12/2026).
+    livraison = livraisonPanier(d.zone, premium * PRIX.premium + standard * PRIX.standard + vbn.q * VB.prix.numerique);
     nomLiv = "Livraison suivie des livres · " + z.nom; pays = z.pays; delai = z.delai.blanc;
     if (portAff) ligne("Livraison de l’affiche (colis séparé) · " + z.nom, portAff, 1);
   } else if (vba.q > 0) {

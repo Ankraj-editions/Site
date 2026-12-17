@@ -28,7 +28,7 @@ const IMPRIMEUR = { creme: "lulu", blanc: "thebookedition" };
 // Panier Outre-mer : prix des deux éditions (centimes).
 const PRIX = { premium: 2290, standard: 1390 };
 const MAX_TOTAL = 6;      // 6 exemplaires au total maximum
-const SEUIL_PORT = 1900;  // ≥ 19 € de livres → livraison réduite (choix d'Andy, 11/12/2026)
+const SEUIL_PORT = 1900;  // ≥ 19 € d'achats (livres + vision board numérique) → livraison réduite (choix d'Andy, 11/12 puis 17/12/2026)
 
 // Livraison d'un panier (centimes) selon la zone et le sous-total des livres (centimes).
 // Antilles/Guyane/Réunion/Mayotte : 3,90 € dès 19 € de livres, sinon 5,90 €.
