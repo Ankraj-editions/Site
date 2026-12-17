@@ -26,6 +26,14 @@
 [functions.bonus]
   included_files = ["netlify/functions/bonus-fichiers/*.pdf"]
 
+# Vision board acheté : PDF envoyés seulement après vérification du paiement (telechargement)
+# ou par lien signé pour l'impression Gelato (fichier)
+[functions.telechargement]
+  included_files = ["netlify/functions/bonus-fichiers/*.pdf"]
+
+[functions.fichier]
+  included_files = ["netlify/functions/bonus-fichiers/a3-*.pdf"]
+
 # Le code source des fonctions n'est jamais servi comme page
 [[redirects]]
   from = "/netlify/*"

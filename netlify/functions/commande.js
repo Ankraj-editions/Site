@@ -1,8 +1,10 @@
-// Crée la page de paiement Stripe pour un panier Outre-mer (premium et/ou standard).
+// Crée la page de paiement Stripe pour un panier :
+//  - livres « Je Grandis » (premium et/ou standard) pour l'Outre-mer (la France passe par Amazon) ;
+//  - « Mon Vision Board » numérique (partout, sans livraison) et/ou affiche Gelato (France hexagonale).
 // Variables d'environnement Netlify (jamais dans le code) :
 //   STRIPE_SECRET_KEY, STRIPE_PRICE_BLANC (édition premium), SITE_URL
-// Le standard est facturé en price_data (pas besoin d'un Price Stripe dédié).
-const { ZONES, PRIX, valider, livraisonPanier } = require("./_regles");
+// Le standard et le vision board sont facturés en price_data (pas besoin de Price Stripe dédié).
+const { ZONES, PRIX, VB, vbLigne, valider, livraisonPanier } = require("./_regles");
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return { statusCode: 405, body: "Méthode non autorisée" };
@@ -10,43 +12,65 @@ exports.handler = async (event) => {
   try { d = JSON.parse(event.body || "{}"); } catch { return rep(400, { erreur: "Requête invalide." }); }
   const err = valider(d);
   if (err) return rep(400, { erreur: err });
-  const z = ZONES[d.zone];
-  const premium = Number(d.premium) || 0, standard = Number(d.standard) || 0, total = premium + standard;
+  const premium = Number(d.premium) || 0, standard = Number(d.standard) || 0, livres = premium + standard;
+  const vbn = vbLigne(d.vbn), vba = vbLigne(d.vba);
   const site = process.env.SITE_URL || "https://ankrajlamaison.com";
-  const [dmin, dmax] = z.delai.blanc;
-  const sous = premium * PRIX.premium + standard * PRIX.standard;
-  const livraison = livraisonPanier(d.zone, sous);
 
   const p = new URLSearchParams();
   p.set("mode", "payment");
   p.set("locale", "fr");
   let i = 0;
+  const ligne = (nom, montant, q) => {
+    p.set(`line_items[${i}][price_data][currency]`, "eur");
+    p.set(`line_items[${i}][price_data][unit_amount]`, String(montant));
+    p.set(`line_items[${i}][price_data][product_data][name]`, nom);
+    p.set(`line_items[${i}][quantity]`, String(q));
+    i++;
+  };
   if (premium > 0) {
     p.set(`line_items[${i}][price]`, process.env.STRIPE_PRICE_BLANC);
     p.set(`line_items[${i}][quantity]`, String(premium));
     i++;
   }
-  if (standard > 0) {
-    p.set(`line_items[${i}][price_data][currency]`, "eur");
-    p.set(`line_items[${i}][price_data][unit_amount]`, String(PRIX.standard));
-    p.set(`line_items[${i}][price_data][product_data][name]`, "« Je Grandis » — édition standard");
-    p.set(`line_items[${i}][quantity]`, String(standard));
-    i++;
+  if (standard > 0) ligne("« Je Grandis » — édition standard", PRIX.standard, standard);
+  const detailVB = (o) => VB.langues[o.l] + ", version " + VB.genres[o.g];
+  if (vbn.q > 0) ligne("« Mon Vision Board » — numérique à imprimer (" + detailVB(vbn) + ")", VB.prix.numerique, vbn.q);
+  if (vba.q > 0) ligne("« Mon Vision Board » — affiche A3 imprimée (" + detailVB(vba) + ")", VB.prix.affiche, vba.q);
+
+  // Livraison : livres (Outre-mer) OU affiche (France hexagonale). Le numérique seul n'a pas de livraison.
+  let livraison = 0, nomLiv = "", pays = [], delai = null;
+  if (livres > 0) {
+    const z = ZONES[d.zone];
+    livraison = livraisonPanier(d.zone, premium * PRIX.premium + standard * PRIX.standard);
+    nomLiv = "Livraison suivie · " + z.nom; pays = z.pays; delai = z.delai.blanc;
+  } else if (vba.q > 0) {
+    const z = ZONES[d.zone];
+    livraison = VB.portAffiche;
+    nomLiv = "Livraison de l’affiche · " + z.nom; pays = z.pays; delai = [4, 8];
   }
-  z.pays.forEach((c, k) => p.set(`shipping_address_collection[allowed_countries][${k}]`, c));
-  p.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
-  p.set("shipping_options[0][shipping_rate_data][display_name]", "Livraison suivie · " + z.nom);
-  p.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(livraison));
-  p.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "eur");
-  p.set("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]", "business_day");
-  p.set("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]", String(dmin));
-  p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]", "business_day");
-  p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]", String(dmax));
+  if (pays.length) {
+    pays.forEach((c, k) => p.set(`shipping_address_collection[allowed_countries][${k}]`, c));
+    p.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
+    p.set("shipping_options[0][shipping_rate_data][display_name]", nomLiv);
+    p.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(livraison));
+    p.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "eur");
+    p.set("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]", "business_day");
+    p.set("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]", String(delai[0]));
+    p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]", "business_day");
+    p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]", String(delai[1]));
+    p.set("phone_number_collection[enabled]", "true"); // le transporteur demande un téléphone
+  }
+  const sous = premium * PRIX.premium + standard * PRIX.standard + vbn.q * VB.prix.numerique + vba.q * VB.prix.affiche;
   // Klarna (paiement en plusieurs fois) : à partir de 30 € de commande, livraison comprise.
-  const KLARNA_MIN = 3000;
-  if (sous + livraison < KLARNA_MIN) p.set("excluded_payment_method_types[0]", "klarna");
-  p.set("phone_number_collection[enabled]", "true"); // le transporteur demande un téléphone
-  const meta = { zone: d.zone, premium: String(premium), standard: String(standard), imprimeur: "thebookedition" };
+  if (sous + livraison < 3000) p.set("excluded_payment_method_types[0]", "klarna");
+
+  const meta = {
+    zone: d.zone || "", premium: String(premium), standard: String(standard), imprimeur: livres ? "thebookedition" : "",
+    vbn: String(vbn.q), vbn_l: vbn.q ? vbn.l : "", vbn_g: vbn.q ? vbn.g : "",
+    vba: String(vba.q), vba_l: vba.q ? vba.l : "", vba_g: vba.q ? vba.g : "",
+    // Contenu numérique : l'acheteur a demandé l'accès immédiat et renoncé à son droit de rétractation (art. L221-28 13° du Code de la consommation).
+    renonciation: vbn.q ? "oui " + new Date().toISOString() : "",
+  };
   for (const [k, v] of Object.entries(meta)) {
     p.set(`metadata[${k}]`, v);
     p.set(`payment_intent_data[metadata][${k}]`, v);
@@ -54,7 +78,7 @@ exports.handler = async (event) => {
   p.set("success_url", site + "/merci.html?commande={CHECKOUT_SESSION_ID}");
   p.set("cancel_url", site + "/commande.html");
 
-  const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+  const r = await fetch((process.env.STRIPE_API_BASE || "https://api.stripe.com") + "/v1/checkout/sessions", {
     method: "POST",
     headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY, "Content-Type": "application/x-www-form-urlencoded" },
     body: p.toString(),

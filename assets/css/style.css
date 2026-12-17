@@ -2025,3 +2025,18 @@ html.cart-on {
 .cmd__cl-p{font-weight:700}
 .cmd__cl .qty{flex:none}
 .cmd__go.is-off{opacity:.45}
+
+/* ===== Panier : vision board ===== */
+.cmd__renonce { display: flex; gap: 1rem; align-items: flex-start; margin-top: 1.6rem; padding: 1.4rem 1.6rem; border-radius: 1.4rem; background: var(--papier); border: 1.5px solid rgba(59, 42, 32, 0.14); font-size: 1.4rem; line-height: 1.45; cursor: pointer; }
+.cmd__renonce input { margin-top: 0.3rem; width: 1.8rem; height: 1.8rem; flex: none; accent-color: var(--encre); }
+.cmd__renonce.is-req { border-color: #B5632B; box-shadow: 0 0 0 3px rgba(181, 99, 43, 0.18); }
+.cmd__amz { font-size: 1.45rem; margin-top: 1.2rem; }
+.cmd__amz a { text-decoration: underline; }
+.cmd__cl[hidden], [data-vb-l][hidden] { display: none !important; }
+
+/* ===== Merci : téléchargements du vision board ===== */
+.dl { margin: 3rem auto 1rem; padding: 2.4rem; max-width: 52rem; border-radius: 2rem; background: var(--papier); text-align: center; }
+.dl h2 { font-family: var(--hf); font-size: 2.6rem; margin: .4rem 0 1.6rem; }
+.dl__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.dl__list .btn { width: 100%; justify-content: center; }
+.dl__note, .dl__wait { font-size: 1.35rem; color: var(--encre-douce); margin-top: 1.4rem; }

@@ -681,3 +681,18 @@
 .prm__creme,.prm__conseil{font-size:1.5rem;line-height:1.55;margin:1.6rem 0 0;max-width:52ch}
 .prm__conseil{padding:1.2rem 1.4rem;border-left:3px solid currentColor;opacity:.92}
 .prm__creme + .prm__conseil + .btn{margin-top:2rem}
+
+/* ===== Page « Mon Vision Board » : langue et version ===== */
+.vb-choix { display: flex; flex-wrap: wrap; gap: 2.4rem; margin: -0.8rem 0 0.8rem; }
+.vb-seg { border: 0; padding: 0; margin: 0; display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.vb-seg legend { font-size: 1.3rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--encre-douce); margin-bottom: 0.9rem; width: 100%; }
+.vb-seg label { cursor: pointer; }
+.vb-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.vb-seg span { display: inline-block; padding: 1rem 1.8rem; border-radius: 99px; border: 1.5px solid rgba(59, 42, 32, 0.18); background: var(--papier); font-size: 1.5rem; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.vb-seg input:checked + span { border-color: var(--encre); background: var(--encre); color: var(--papier); }
+.vb-seg input:focus-visible + span { outline: 2px solid var(--encre); outline-offset: 3px; }
+.vb-note { font-size: 1.35rem; color: var(--encre-douce); margin: 0 0 2rem; }
+.vb-ok { font-size: 1.5rem; margin: 1.2rem 0 0; }
+.vb-ok a { text-decoration: underline; }
+.vb-premium { font-size: 1.4rem; color: var(--encre-douce); margin-top: 2.4rem; }
+.vb-premium a { text-decoration: underline; }

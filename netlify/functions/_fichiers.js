@@ -21,4 +21,21 @@ function envoyer(cle) {
     isBase64Encoded: true,
   };
 }
-module.exports = { envoyer, json };
+// Lien temporaire signé (pour Gelato, qui doit télécharger le PDF d'impression lui-même).
+// Variable d'environnement Netlify : FICHIER_SECRET (une longue phrase secrète au hasard).
+const crypto = require("crypto");
+function signer(cle, exp) {
+  return crypto.createHmac("sha256", process.env.FICHIER_SECRET || "").update(cle + "." + exp).digest("hex").slice(0, 40);
+}
+function lienSigne(cle, jours = 14) {
+  const site = process.env.SITE_URL || "https://ankrajlamaison.com";
+  const exp = Math.floor(Date.now() / 1000) + jours * 86400;
+  return site + "/.netlify/functions/fichier?f=" + encodeURIComponent(cle) + "&exp=" + exp + "&sig=" + signer(cle, exp);
+}
+function verifierLien(cle, exp, sig) {
+  if (!process.env.FICHIER_SECRET || !cle || !exp || !sig) return false;
+  if (Number(exp) < Date.now() / 1000) return false;
+  const att = signer(cle, exp);
+  return sig.length === att.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(att));
+}
+module.exports = { envoyer, json, FICHIERS, lienSigne, verifierLien };

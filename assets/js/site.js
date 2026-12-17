@@ -678,3 +678,28 @@
   document.querySelectorAll('input[name="ed"]').forEach(function (r) { r.addEventListener("change", maj); });
   maj();
 })();
+
+/* ---------- Panier du site (vision board + livres Outre-mer) ----------
+   Le panier est gardé dans ce navigateur (clé akPanier, écrite par commande.html et vision-board.html).
+   Quand il contient quelque chose, l'icône panier de l'en-tête réapparaît, affiche le nombre d'articles
+   et mène à la page commande.html (le petit panier « premium » n'est plus utilisé). */
+(function () {
+  function lire() { try { return JSON.parse(localStorage.getItem("akPanier") || "{}") || {}; } catch (e) { return {}; } }
+  function nombre() {
+    var p = lire(), vb = function (o) { return (o && +o.q) || 0; };
+    return (+p.premium || 0) + (+p.standard || 0) + vb(p.vbn) + vb(p.vba);
+  }
+  window.akMajPanier = function () {
+    var n = nombre();
+    document.querySelectorAll("[data-cart-open]").forEach(function (b) {
+      if (n > 0) b.hidden = false; else if (window.AK && AK.premiumSurAmazon) b.hidden = true;
+      var c = b.querySelector("[data-cart-count]"); if (c) { c.textContent = n; c.hidden = !n; }
+    });
+  };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-cart-open]");
+    if (b && nombre() > 0) { e.preventDefault(); e.stopImmediatePropagation(); location.href = "commande.html"; }
+  }, true);
+  window.addEventListener("storage", function (e) { if (e.key === "akPanier") window.akMajPanier(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", window.akMajPanier); else window.akMajPanier();
+})();

@@ -10,6 +10,8 @@
     commandee: "Commandée sur TheBookEdition",
     lulu: "Suivi automatique Lulu",
     lulu_echec: "⚠️ Échec Lulu : à passer à la main",
+    gelato: "Affiche vision board : suivi automatique Gelato",
+    gelato_echec: "⚠️ Échec Gelato : affiche à commander à la main",
     expediee: "Expédiée",
     livree: "Livrée",
     annulee: "Annulée / remboursée",
@@ -64,7 +66,7 @@
   // Jaune = en cours, rien à faire (impression Lulu, colis TheBookEdition en route vers l'expédition).
   // Vert = terminé.
   function actionAFaire(c) {
-    return c.statut === "a_commander" || c.statut === "lulu_echec" || c.statut === "en_cours" ||
+    return c.statut === "a_commander" || c.statut === "lulu_echec" || c.statut === "gelato_echec" || c.statut === "en_cours" ||
       (c.statut === "lulu" && /^(UNPAID|REJECTED|ERROR|CANCELED)$/.test(c.luluStatut));
   }
   // Une commande crème dont l'impression Lulu est annulée, refusée ou en échec peut être renvoyée à Lulu.
@@ -88,6 +90,7 @@
     var options = Object.keys(STATUTS).filter(function (k) {
       if (k === "en_cours") return c.statut === "en_cours";
       if (k === "lulu" || k === "lulu_echec") return c.imprimeur === "lulu";
+      if (k === "gelato" || k === "gelato_echec") return !!c.gelato || c.statut === k;
       return true;
     }).map(function (k) { return '<option value="' + k + '"' + (k === c.statut ? " selected" : "") + ">" + esc(STATUTS[k]) + "</option>"; }).join("");
     var etatLulu = c.luluJob ? esc(c.luluStatutFr || "—") + " <small>(n° Lulu " + esc(c.luluJob) + ")</small>" : "";
@@ -101,7 +104,8 @@
       "<dt>Adresse</dt><dd>" + esc(c.adresse) + ' <button class="mc__copier" data-copier="' + esc(c.nom + "\n" + c.adresse) + '">Copier</button></dd>' +
       "<dt>Téléphone</dt><dd>" + esc(c.telephone || "—") + "</dd>" +
       "<dt>E-mail</dt><dd>" + esc(c.email) + "</dd>" +
-      "<dt>Livre</dt><dd>" + c.quantite + " × Je Grandis premium · " + esc(PAPIER[c.papier] || c.papier) + "</dd>" +
+      ((c.premium || c.standard || c.papier === "creme") ? "<dt>Livre</dt><dd>" + ((c.premium || c.standard) ? [c.premium ? c.premium + " premium" : "", c.standard ? c.standard + " standard" : ""].filter(Boolean).join(" + ") : c.quantite + " × Je Grandis premium") + " · " + esc(PAPIER[c.papier] || c.papier || "Blanc (TheBookEdition)") + "</dd>" : "") +
+      (c.visionBoard ? "<dt>Vision board</dt><dd>" + esc(c.visionBoard) + (c.gelato ? " <small>(n° Gelato " + esc(c.gelato) + ")</small>" : "") + "</dd>" : "") +
       "<dt>Destination</dt><dd>" + esc(ZONES[c.zone] || c.zone) + "</dd>" +
       "<dt>Payé</dt><dd>" + euros(c.montant) + "</dd>" +
       (c.luluJob ? "<dt>Lulu</dt><dd>" + etatLulu + "</dd>" : "") +

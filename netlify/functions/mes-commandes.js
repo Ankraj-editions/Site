@@ -7,7 +7,7 @@
 const crypto = require("crypto");
 const { stripe, noterSuivi, luluJeton, luluEtat, LULU_FR, LULU_FINI } = require("./_suivi");
 
-const STATUTS = ["a_commander", "commandee", "expediee", "livree", "annulee", "lulu", "lulu_echec", "en_cours"];
+const STATUTS = ["a_commander", "commandee", "expediee", "livree", "annulee", "lulu", "lulu_echec", "en_cours", "gelato", "gelato_echec"];
 
 exports.handler = async (event) => {
   if (!autorise(event.headers["x-mot-de-passe"])) return rep(401, { erreur: "Mot de passe incorrect." });
@@ -81,7 +81,9 @@ function versCommande(s) {
     nom: adr.name || c.name || "", email: c.email || "", telephone: c.phone || "",
     adresse: [a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(" "), a.state, a.country].filter(Boolean).join(", "),
     statut: pm.suivi_statut || (m.papier === "creme" ? "lulu" : "a_commander"),
-    luluJob: pm.lulu_job || "", luluStatut: pm.lulu_statut || "",
+    luluJob: pm.lulu_job || "", luluStatut: pm.lulu_statut || "", gelato: pm.gelato || "",
+    premium: Number(m.premium || 0), standard: Number(m.standard || 0),
+    visionBoard: [Number(m.vbn) ? m.vbn + " numérique (" + m.vbn_l + ", " + m.vbn_g + ")" : "", Number(m.vba) ? m.vba + " affiche A3 (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + "),
     suivi: pm.suivi || "", lienSuivi: pm.lien_suivi || "", transporteur: pm.transporteur || "", note: pm.note || "",
   };
 }

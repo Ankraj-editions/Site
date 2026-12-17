@@ -38,16 +38,43 @@ function livraisonPanier(zone, sousTotal) {
   return z ? (Array.isArray(z.livraison) ? z.livraison[0] : z.livraison) : 390;
 }
 
-// Valide un panier { zone, premium, standard } (nombres d'exemplaires de chaque édition).
-function valider({ zone, premium, standard }) {
-  const z = ZONES[zone];
-  if (!z) return "Destination non prise en charge.";
+// « Mon Vision Board » (choix d'Andy, 17/12/2026) :
+//  - numérique : PDF à imprimer soi-même (A3 + A4 + exemple rempli), vendu partout, sans livraison ;
+//  - affiche : imprimée et expédiée par Gelato (A3), en France hexagonale pour commencer.
+// Prix en centimes. PORT_AFFICHE : prix de livraison facturé au client, à ajuster selon le devis Gelato.
+const VB = {
+  prix: { numerique: 590, affiche: 1290 },
+  portAffiche: 490,
+  zonesAffiche: ["fr"],
+  langues: { fr: "français", en: "anglais" },
+  genres: { fille: "fille", garcon: "garçon" },
+  maxParType: 3,
+};
+const vbLigne = (o) => ({ q: Number((o && o.q) || 0), l: o && o.l, g: o && o.g });
+function validerVB(o, nom) {
+  const x = vbLigne(o);
+  if (!Number.isInteger(x.q) || x.q < 0 || x.q > VB.maxParType) return "Quantité de " + nom + " invalide.";
+  if (x.q > 0 && (!VB.langues[x.l] || !VB.genres[x.g])) return "Choisissez la langue et la version du " + nom + ".";
+  return null;
+}
+
+// Valide un panier { zone, premium, standard, vbn, vba, renonciation }.
+//  premium / standard : nombres d'exemplaires de chaque édition (Outre-mer ; la France passe par Amazon)
+//  vbn / vba : vision board numérique / affiche, { q, l: "fr"|"en", g: "fille"|"garcon" }
+function valider({ zone, premium, standard, vbn, vba, renonciation }) {
   premium = Number(premium) || 0;
   standard = Number(standard) || 0;
   if (!Number.isInteger(premium) || !Number.isInteger(standard) || premium < 0 || standard < 0) return "Panier invalide.";
-  const total = premium + standard;
-  if (total < 1) return "Votre panier est vide.";
-  if (total > MAX_TOTAL) return "6 exemplaires au maximum par commande.";
+  const livres = premium + standard;
+  const e = validerVB(vbn, "vision board numérique") || validerVB(vba, "vision board affiche");
+  if (e) return e;
+  const n = vbLigne(vbn).q, a = vbLigne(vba).q;
+  if (livres + n + a < 1) return "Votre panier est vide.";
+  if (livres > MAX_TOTAL) return "6 exemplaires au maximum par commande.";
+  if (livres > 0 && !ZONES[zone]) return "Destination non prise en charge.";
+  if (a > 0 && !VB.zonesAffiche.includes(zone)) return "L’affiche imprimée est livrée en France hexagonale. Ailleurs, choisissez la version numérique.";
+  if (a > 0 && livres > 0) return "L’affiche imprimée se commande séparément des livres.";
+  if (n > 0 && renonciation !== true) return "Cochez la case pour recevoir votre vision board numérique tout de suite.";
   return null;
 }
-module.exports = { ZONES, IMPRIMEUR, PRIX, MAX_TOTAL, SEUIL_PORT, valider, fraisLivraison, livraisonPanier, OFFRE };
+module.exports = { ZONES, IMPRIMEUR, PRIX, MAX_TOTAL, SEUIL_PORT, VB, vbLigne, valider, fraisLivraison, livraisonPanier, OFFRE };

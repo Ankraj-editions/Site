@@ -37,7 +37,7 @@
 <div class="fsm" id="menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
   <div class="fsm__sun" aria-hidden="true"></div>
   <div class="fsm__top"><a class="brand" href="./" aria-label="Ankraj La Maison, accueil"><img src="img/logo-clair.png" alt="Ankraj La Maison" width="480" height="276"></a><button class="fsm__close" type="button">Fermer <i aria-hidden="true">×</i></button></div>
-  <nav aria-label="Menu principal"><a href="./">Accueil</a><a href="je-grandis.html">Je Grandis</a><a href="notre-mission.html">La maison</a><a href="je-grandis.html#faq">Questions</a><a href="contact.html">Contact</a></nav>
+  <nav aria-label="Menu principal"><a href="./">Accueil</a><a href="je-grandis.html">Je Grandis</a><a href="vision-board.html">Mon Vision Board</a><a href="notre-mission.html">La maison</a><a href="je-grandis.html#faq">Questions</a><a href="contact.html">Contact</a></nav>
   <div class="fsm__foot"><a class="btn btn--terre" href="je-grandis.html">Découvrir « Je Grandis »</a><a href="#" data-email></a></div>
 </div>
 <!-- ===== FIN HAUT COMMUN ===== -->
@@ -71,7 +71,26 @@
    </div>
   </div>
   <p class="cmd__hint" data-cart-hint></p>
-  <p class="cmd__plus"><a href="#grp-t" data-plus>Plus de 6 exemplaires (école, association, famille) ? Demandez un prix</a></p>
+  <p class="cmd__plus" data-plus-wrap><a href="#grp-t" data-plus>Plus de 6 exemplaires (école, association, famille) ? Demandez un prix</a></p>
+  <p class="cmd__amz" data-amz-note hidden>Les livres sont livrés en France hexagonale par Amazon : <a href="#" data-amz-link target="_blank" rel="noopener">commander « Je Grandis » sur Amazon →</a></p>
+ </fieldset>
+
+ <fieldset class="cmd__f" data-vb-bloc><legend>Mon Vision Board</legend>
+  <div class="cmd__cart">
+   <div class="cmd__cl" data-vb-l="vbn">
+    <img src="img/fiche/vb-produit.jpg" alt="" width="52" height="65">
+    <div class="cmd__cl-i"><b>Numérique à imprimer</b><small data-vb-d="vbn">PDF A3 + A4 · téléchargement immédiat</small><span class="cmd__cl-p">5,90 €</span></div>
+    <div class="qty"><button type="button" data-dec="vbn" aria-label="Retirer un vision board numérique">−</button><output data-q="vbn">0</output><button type="button" data-inc="vbn" aria-label="Ajouter un vision board numérique">+</button></div>
+   </div>
+   <div class="cmd__cl" data-vb-l="vba">
+    <img src="img/fiche/vb-produit.jpg" alt="" width="52" height="65">
+    <div class="cmd__cl-i"><b>Affiche A3 imprimée</b><small data-vb-d="vba">Livrée en France hexagonale</small><span class="cmd__cl-p">12,90 €</span></div>
+    <div class="qty"><button type="button" data-dec="vba" aria-label="Retirer une affiche">−</button><output data-q="vba">0</output><button type="button" data-inc="vba" aria-label="Ajouter une affiche">+</button></div>
+   </div>
+  </div>
+  <p class="cmd__hint" data-vb-hint hidden></p>
+  <p class="cmd__plus" data-vb-add><a href="vision-board.html">+ Ajouter « Mon Vision Board » à ma commande</a></p>
+  <label class="cmd__renonce" data-renonce hidden><input type="checkbox" data-renonce-cb> <span>Je demande à recevoir le vision board numérique tout de suite après le paiement, et je reconnais perdre ainsi mon droit de rétractation pour ce contenu numérique.</span></label>
  </fieldset>
 
  <div class="cmd__msg" data-msg hidden></div>
@@ -116,75 +135,124 @@
    <p class="cmd__sous">Vous préférez un e-mail ? <a href="#" data-mailto>Écrivez-nous directement</a>.</p>
   </form>
  </section>
- <form name="commandes" data-netlify="true" hidden><input name="numero"><input name="commande"><input name="date"><input name="papier"><input name="imprimeur"><input name="quantite"><input name="zone"><input name="montant"><input name="nom"><input name="email"><input name="telephone"><input name="adresse"><input name="statut"></form>
+ <form name="commandes" data-netlify="true" hidden><input name="numero"><input name="commande"><input name="date"><input name="papier"><input name="imprimeur"><input name="quantite"><input name="zone"><input name="montant"><input name="nom"><input name="email"><input name="telephone"><input name="adresse"><input name="statut"><input name="premium"><input name="standard"><input name="detail"><input name="vision_board"></form>
  <p class="cmd__back"><a href="je-grandis.html">← Retour au livre</a> · <a href="livraison.html">Tout savoir sur la livraison</a></p>
 </div>
 <script>
 (function(){
-  var PRIX={premium:22.90, standard:13.90};
-  var MAX=6, SEUIL=19; /* ≥ 19 € de livres → livraison 3,90 € ; sinon 5,90 € */
+  var PRIX={premium:22.90, standard:13.90, vbn:5.90, vba:12.90};
+  var PORT_AFFICHE=4.90;            /* même valeur que VB.portAffiche dans _regles.js */
+  var MAX=6, SEUIL=19, MAXVB=3;     /* ≥ 19 € de livres → livraison 3,90 € ; sinon 5,90 € */
+  var LANG={fr:'français',en:'anglais'}, GENRE={fille:'fille',garcon:'garçon'};
   var NOM={fr:'France hexagonale',om1:'Antilles, Guyane, Réunion, Mayotte',om2:'Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna',af:'Afrique',ww:''};
   var AMZ=(window.AK&&AK.amazonPremium)||'https://www.amazon.fr/dp/B0HTWNDMLF';
   var DELAI={om1:{fab:[3,5],liv:[3,8]}, om2:{fab:[3,5],liv:[3,8]}, af:{fab:[3,5],liv:[3,8]}};
-  var cart={premium:0, standard:0};
+  var K='akPanier';
+  var cart={premium:0, standard:0, vbn:{q:0,l:'fr',g:'fille'}, vba:{q:0,l:'fr',g:'fille'}};
   function eur(n){return n.toFixed(2).replace('.',',')+' €';}
   function $(s){return document.querySelector(s);}
   function val(n){var r=document.querySelector('input[name="'+n+'"]:checked');return r?r.value:null;}
   function ouvres(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);var w=d.getDay();if(w&&w<6)n--;}return d;}
   function ouvrables(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);if(d.getDay())n--;}return d;}
   function jour(d){return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});}
+  function sauver(){ try{ localStorage.setItem(K, JSON.stringify({premium:cart.premium,standard:cart.standard,vbn:cart.vbn,vba:cart.vba,zone:val('zone')})); }catch(e){} if(window.akMajPanier) window.akMajPanier(); }
+  function livresSurSite(z){ return z==='om1'; }             /* France : Amazon · Pacifique/Afrique/autre : devis */
   function total(){return cart.premium+cart.standard;}
-  function sous(){return cart.premium*PRIX.premium+cart.standard*PRIX.standard;}
+  function q(ed){ return (ed==='vbn'||ed==='vba')?cart[ed].q:cart[ed]; }
   function setQ(ed,v){
     v=Math.max(0,v);
-    var autre= ed==='premium'?cart.standard:cart.premium;
-    if(v+autre>MAX) v=MAX-autre;
-    cart[ed]=v; var o=$('[data-q="'+ed+'"]'); if(o) o.textContent=v; maj();
+    if(ed==='vbn'||ed==='vba'){ cart[ed].q=Math.min(MAXVB,v); }
+    else { var autre= ed==='premium'?cart.standard:cart.premium; if(v+autre>MAX) v=MAX-autre; cart[ed]=v; }
+    var o=$('[data-q="'+ed+'"]'); if(o) o.textContent=q(ed); maj(); sauver();
   }
   function maj(){
-    var z=val('zone'), amz=(z==='fr'), devis=(z==='ww'||z==='af'||z==='om2'), hp=(amz||devis);
-    $('[data-qte-bloc]').hidden=hp; $('.cmd__recap dl').hidden=hp; $('.cmd__pod').hidden=hp;
-    var m=$('[data-msg]'); m.textContent= amz?'La France hexagonale est livrée par Amazon : les frais et le délai dépendent de votre adresse et de votre compte Amazon, et s’affichent avant le paiement.':(devis?'Pour cette destination, nous établissons un devis sur mesure. Indiquez-nous le pays, la ville et le nombre d’exemplaires : nous revenons vers vous sous 48 h avec un prix et un délai.':''); m.hidden=!(amz||devis);
-    var t=total(), s=sous(), liv=(s>=SEUIL?3.90:5.90);
-    document.querySelectorAll('[data-inc]').forEach(function(b){ b.disabled=(t>=MAX); });
-    document.querySelectorAll('[data-dec]').forEach(function(b){ b.disabled=(cart[b.getAttribute('data-dec')]<=0); });
+    var z=val('zone'), surSite=livresSurSite(z), amz=(z==='fr'), devis=(z==='ww'||z==='af'||z==='om2');
+    /* Ce qui part vraiment au paiement sur le site */
+    var L= surSite ? total() : 0;
+    var n=cart.vbn.q, a=(z==='fr')?cart.vba.q:0;
+    var vb=n+a, items=L+vb;
+    var sl= surSite ? cart.premium*PRIX.premium+cart.standard*PRIX.standard : 0;
+    var sv= n*PRIX.vbn + a*PRIX.vba;
+    var liv= L>0 ? (sl>=SEUIL?3.90:5.90) : (a>0 ? PORT_AFFICHE : 0);
+
+    /* Livres : panier sur le site seulement pour l'Outre-mer (om1) */
+    $('[data-qte-bloc]').hidden = !surSite && !(amz && total()>0);
+    $('[data-qte-bloc] .cmd__cart').hidden = !surSite;
+    $('[data-cart-hint]').hidden = !surSite; $('[data-plus-wrap]').hidden = !surSite;
+    var an=$('[data-amz-note]'); an.hidden=!(amz && total()>0); var al=$('[data-amz-link]'); if(al) al.href=AMZ;
+    $('.cmd__pod').hidden = !(surSite && L>0) && !(a>0);
+
+    /* Vision board */
+    var hasVB = cart.vbn.q>0 || cart.vba.q>0;
+    document.querySelectorAll('[data-vb-l]').forEach(function(el){ el.hidden = !(cart[el.getAttribute('data-vb-l')].q>0); });
+    ['vbn','vba'].forEach(function(t){ var d=$('[data-vb-d="'+t+'"]'); var o=cart[t]; if(d) d.textContent=(t==='vbn'?'PDF A3 + A4 · téléchargement immédiat':'Livrée en France hexagonale')+' · '+LANG[o.l]+', version '+GENRE[o.g]; });
+    var vh=$('[data-vb-hint]'), vt='';
+    if(cart.vba.q>0 && z!=='fr') vt='L’affiche imprimée est livrée en France hexagonale. Pour cette destination, choisissez la version numérique : elle n’est pas comptée dans cette commande.';
+    else if(cart.vba.q>0 && total()>0 && amz) vt='';
+    vh.textContent=vt; vh.hidden=!vt;
+    $('[data-vb-add]').hidden = hasVB;
+    $('[data-renonce]').hidden = !(n>0);
+
+    /* Message de destination (seulement s'il n'y a rien à payer sur le site) */
+    var m=$('[data-msg]'), mt='';
+    if(amz && vb===0) mt='La France hexagonale est livrée par Amazon : les frais et le délai dépendent de votre adresse et de votre compte Amazon, et s’affichent avant le paiement.';
+    else if(devis && total()>0) mt='Pour les livres vers cette destination, nous établissons un devis sur mesure. Indiquez-nous le pays, la ville et le nombre d’exemplaires : nous revenons vers vous sous 48 h avec un prix et un délai.'+(vb?' Le vision board numérique, lui, se règle tout de suite ci-dessous.':'');
+    m.textContent=mt; m.hidden=!mt;
+
+    /* Boutons + et − */
+    document.querySelectorAll('[data-inc]').forEach(function(b){ var t=b.getAttribute('data-inc'); b.disabled = (t==='vbn'||t==='vba') ? (cart[t].q>=MAXVB) : (total()>=MAX); });
+    document.querySelectorAll('[data-dec]').forEach(function(b){ b.disabled=(q(b.getAttribute('data-dec'))<=0); });
     var h=$('[data-cart-hint]'), ht='';
-    if(!hp){
-      if(t===0) ht='Ajoutez au moins un livre à votre panier.';
-      else if(t>=MAX) ht='6 exemplaires maximum par commande.';
-      else if(s<SEUIL) ht='Livraison 5,90 € · elle passe à 3,90 € dès 19 € de livres. Ajoutez un livre !';
+    if(surSite){
+      if(total()===0 && !hasVB) ht='Ajoutez au moins un livre à votre panier.';
+      else if(total()>=MAX) ht='6 exemplaires maximum par commande.';
+      else if(L>0 && sl<SEUIL) ht='Livraison 5,90 € · elle passe à 3,90 € dès 19 € de livres. Ajoutez un livre !';
     }
     h.textContent=ht; h.hidden=!ht;
-    $('[data-l-livres]').textContent= t>0?(t+(t>1?' livres':' livre')+(cart.premium&&cart.standard?' ('+cart.premium+' premium + '+cart.standard+' standard)':'')):'Vos livres';
-    $('[data-v-livres]').textContent= t>0?eur(s):'—';
-    $('[data-v-liv]').textContent= t>0?eur(liv):'—';
-    $('[data-v-tot]').textContent= t>0?eur(s+liv):'—';
-    var go=$('[data-go]'); go.hidden=devis; go.textContent= amz?'Acheter sur Amazon':'Continuer vers le paiement';
-    var ok= amz || (t>0 && t<=MAX);
+
+    /* Récapitulatif */
+    var lignes=[]; if(L>0) lignes.push(L+(L>1?' livres':' livre')); if(n>0) lignes.push(n+' vision board numérique'); if(a>0) lignes.push(a+(a>1?' affiches':' affiche'));
+    var recap= items>0;
+    $('.cmd__recap dl').hidden=!recap && !amz;
+    $('[data-l-livres]').textContent= lignes.length?lignes.join(' + '):'Votre commande';
+    $('[data-v-livres]').textContent= items>0?eur(sl+sv):'—';
+    $('[data-v-liv]').textContent= items>0?(liv>0?eur(liv):'Aucune (téléchargement)'):'—';
+    $('[data-v-tot]').textContent= items>0?eur(sl+sv+liv):'—';
+    var go=$('[data-go]'), versAmazon=(amz && vb===0);
+    go.hidden = devis && vb===0;
+    go.textContent= versAmazon?'Acheter sur Amazon':'Continuer vers le paiement';
+    var renOk = !(n>0) || $('[data-renonce-cb]').checked;
+    var ok= versAmazon || (items>0 && L<=MAX && renOk);
     go.classList.toggle('is-off',!ok); go.setAttribute('aria-disabled', ok?'false':'true');
-    var so=$('.cmd__recap .cmd__sous'); if(so){ so.textContent= amz?'Vous finalisez votre commande sur Amazon.':'Vous saisirez l’adresse à l’étape suivante, sur la page de paiement sécurisé. Aucun frais ajouté ensuite.'; so.hidden=devis; }
-    var grp=$('[data-grp]'); if(devis){grp.hidden=false;} else if(!grp.dataset.force){grp.hidden=true;}
+    var so=$('.cmd__recap .cmd__sous');
+    if(so){ so.textContent= versAmazon?'Vous finalisez votre commande sur Amazon.':((L>0||a>0)?'Vous saisirez l’adresse à l’étape suivante, sur la page de paiement sécurisé. Aucun frais ajouté ensuite.':'Pas de livraison : vos fichiers s’affichent juste après le paiement.'); so.hidden=(devis && vb===0); }
+    var grp=$('[data-grp]'); if(devis && total()>0){grp.hidden=false;} else if(!grp.dataset.force){grp.hidden=true;}
     var ter=$('#g-ter'); if(ter && !ter.dataset.touched) ter.value=NOM[z]||'';
     var ml=$('[data-mailto]'); if(ml){ ml.href='mailto:'+((window.AK&&AK.email)||'contact@ankrajlamaison.com')+'?subject='+encodeURIComponent('Commande groupée Je Grandis'); }
     var d=DELAI[z]||DELAI.om1, now=new Date();
-    var a=ouvrables(ouvres(now,d.fab[0]),d.liv[0]), b=ouvrables(ouvres(now,d.fab[1]),d.liv[1]);
+    if(!(surSite&&L>0) && a>0) d={fab:[2,4],liv:[2,4]};
+    var A=ouvrables(ouvres(now,d.fab[0]),d.liv[0]), B=ouvrables(ouvres(now,d.fab[1]),d.liv[1]);
     var fab=$('[data-fab]'); if(fab) fab.textContent=d.fab[0]+' à '+d.fab[1]+' jours ouvrés';
-    var eta=$('[data-eta]'); if(eta) eta.textContent='Entre le '+jour(a)+' et le '+jour(b);
-    var n=$('[data-noel]'); if(n){ n.textContent=''; n.hidden=true; }
+    var eta=$('[data-eta]'); if(eta) eta.textContent='Entre le '+jour(A)+' et le '+jour(B);
+    var nn=$('[data-noel]'); if(nn){ nn.textContent=''; nn.hidden=true; }
   }
-  document.querySelectorAll('[data-inc]').forEach(function(b){ b.addEventListener('click',function(){ var ed=b.getAttribute('data-inc'); setQ(ed,cart[ed]+1); }); });
-  document.querySelectorAll('[data-dec]').forEach(function(b){ b.addEventListener('click',function(){ var ed=b.getAttribute('data-dec'); setQ(ed,cart[ed]-1); }); });
-  document.querySelectorAll('input[name="zone"]').forEach(function(r){r.addEventListener('change',maj);});
+  document.querySelectorAll('[data-inc]').forEach(function(b){ b.addEventListener('click',function(){ var ed=b.getAttribute('data-inc'); setQ(ed,q(ed)+1); }); });
+  document.querySelectorAll('[data-dec]').forEach(function(b){ b.addEventListener('click',function(){ var ed=b.getAttribute('data-dec'); setQ(ed,q(ed)-1); }); });
+  document.querySelectorAll('input[name="zone"]').forEach(function(r){r.addEventListener('change',function(){maj();sauver();});});
+  $('[data-renonce-cb]').addEventListener('change',maj);
   var pl=$('[data-plus]'); if(pl) pl.addEventListener('click',function(){var g=$('[data-grp]'); g.dataset.force=1; g.hidden=false;});
   var gter=$('#g-ter'); if(gter) gter.addEventListener('input',function(){gter.dataset.touched=1;});
   $('[data-go]').addEventListener('click',function(e){
     e.preventDefault();
-    var go=this, z=val('zone');
-    if(z==='fr'){ location.href=AMZ; return; }
-    if(go.classList.contains('is-off')) return;
+    var go=this, z=val('zone'), n=cart.vbn.q, a=(z==='fr')?cart.vba.q:0;
+    if(z==='fr' && n+a===0){ location.href=AMZ; return; }
+    if(go.classList.contains('is-off')){ if(n>0 && !$('[data-renonce-cb]').checked){ var r=$('[data-renonce]'); r.classList.add('is-req'); r.scrollIntoView({block:'center',behavior:'smooth'}); } return; }
     if(window.AK && AK.paiementEnLigne){
       if(go.dataset.busy) return; go.dataset.busy=1; var t0=go.textContent; go.textContent='Ouverture du paiement…';
-      fetch('/.netlify/functions/commande',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({zone:z,premium:cart.premium,standard:cart.standard})})
+      var sur=livresSurSite(z);
+      var corps={zone:z, premium:sur?cart.premium:0, standard:sur?cart.standard:0,
+        vbn:{q:n,l:cart.vbn.l,g:cart.vbn.g}, vba:{q:a,l:cart.vba.l,g:cart.vba.g}, renonciation: n>0 && $('[data-renonce-cb]').checked};
+      fetch('/.netlify/functions/commande',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps)})
         .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
         .then(function(x){ if(x.ok&&x.j.url){location.href=x.j.url;} else {throw new Error(x.j.erreur||'');} })
         .catch(function(err){ go.textContent=t0; delete go.dataset.busy; alert((err&&err.message)||'Le paiement est momentanément indisponible. Réessayez dans un instant.'); });
@@ -192,12 +260,19 @@
     }
     var dlg=document.getElementById('dlg-soon'); if(dlg&&dlg.showModal){ dlg.showModal(); }
   });
+  /* Chargement : panier enregistré, puis éventuels paramètres d'adresse (?premium=…&standard=…) */
+  var st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){}
+  ['vbn','vba'].forEach(function(t){ if(st[t]&&st[t].q>0){ cart[t]={q:Math.min(MAXVB,+st[t].q||0),l:st[t].l==='en'?'en':'fr',g:st[t].g==='garcon'?'garcon':'fille'}; } });
+  cart.premium=Math.max(0,+st.premium||0); cart.standard=Math.max(0,+st.standard||0);
   var qp=new URLSearchParams(location.search);
   var ip=+(qp.get('premium')||0), is=+(qp.get('standard')||0);
-  if(ip>0||is>0){ cart.premium=Math.max(0,ip); cart.standard=Math.max(0,is); if(total()>MAX) cart.standard=Math.max(0,MAX-cart.premium); }
-  else { cart.premium=1; }
-  $('[data-q="premium"]').textContent=cart.premium; $('[data-q="standard"]').textContent=cart.standard;
-  maj();
+  if(ip>0||is>0){ cart.premium=Math.max(0,ip); cart.standard=Math.max(0,is); }
+  else if(!st.premium && !st.standard && !(cart.vbn.q||cart.vba.q)) { cart.premium=1; }
+  if(total()>MAX) cart.standard=Math.max(0,MAX-cart.premium);
+  var zr=st.zone || (cart.vba.q>0 && !total() ? 'fr' : null);
+  if(zr){ var zi=document.querySelector('input[name="zone"][value="'+zr+'"]'); if(zi) zi.checked=true; }
+  ['premium','standard','vbn','vba'].forEach(function(t){ var o=$('[data-q="'+t+'"]'); if(o) o.textContent=q(t); });
+  maj(); sauver();
 })();
 </script>
 </main>
@@ -205,7 +280,7 @@
 <footer class="ft">
   <div class="ft__in">
     <div><a class="brand" href="./" aria-label="Ankraj La Maison, accueil"><img src="img/logo-clair.png" alt="Ankraj La Maison" width="480" height="276"></a><p class="ft__tag">Un livre, c’est un petit ancrage pour la vie.</p></div>
-    <div><h4>Nos livres</h4><ul><li><a href="je-grandis.html">Je Grandis · premium</a></li><li><a href="je-grandis.html#standard">Je Grandis · standard</a></li><li><a href="./#akh-next">Le prochain livre</a></li></ul></div>
+    <div><h4>Nos livres</h4><ul><li><a href="je-grandis.html">Je Grandis · premium</a></li><li><a href="je-grandis.html#standard">Je Grandis · standard</a></li><li><a href="vision-board.html">Mon Vision Board</a></li><li><a href="./#akh-next">Le prochain livre</a></li></ul></div>
     <div><h4>Aide</h4><ul><li><a href="je-grandis.html#faq">Questions fréquentes</a></li><li><a href="contact.html">Nous écrire</a></li><li><a href="#" data-email></a></li><li><a href="#" data-ig target="_blank" rel="noopener">Instagram</a></li></ul></div>
     <div><h4>Informations</h4><ul><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="livraison.html">Livraison</a></li><li><a href="cgv.html">Conditions de vente</a></li><li><a href="confidentialite.html">Confidentialité</a></li></ul></div>
   </div>

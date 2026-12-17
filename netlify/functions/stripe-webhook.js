@@ -10,8 +10,11 @@ const { stripe, noterSuivi, numeroCommande } = require("./_suivi");
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
 //   LULU_CLIENT_KEY, LULU_CLIENT_SECRET, LULU_API_BASE (https://api.sandbox.lulu.com pour les tests),
 //   LULU_POD_PACKAGE_ID, LULU_INTERIOR_URL, LULU_COVER_URL (facultatifs : par défaut, les PDF du dossier /impression/ du site), LULU_SHIPPING_LEVEL (MAIL par défaut),
-//   CONTACT_EMAIL, SITE_URL
+//   CONTACT_EMAIL, SITE_URL,
+//   GELATO_API_KEY, GELATO_PRODUCT_UID (affiche A3 du vision board, à copier depuis le catalogue Gelato),
+//   GELATO_SHIPMENT (facultatif : "normal" par défaut), FICHIER_SECRET (liens signés des PDF)
 const crypto = require("crypto");
+const { lienSigne } = require("./_fichiers");
 
 exports.handler = async (event) => {
   const sig = event.headers["stripe-signature"] || "";
@@ -28,7 +31,7 @@ exports.handler = async (event) => {
   const c = s.customer_details || {};
   const premium = Number(m.premium || 0), standard = Number(m.standard || 0);
   const qte = (premium + standard) || Number(m.quantite || 1);
-  const detail = [premium ? premium + " premium" : "", standard ? standard + " standard" : ""].filter(Boolean).join(" + ") || (qte + " exemplaire(s)");
+  const detail = [premium ? premium + " premium" : "", standard ? standard + " standard" : ""].filter(Boolean).join(" + ") || (m.papier ? qte + " exemplaire(s)" : "aucun livre");
   const pi = typeof s.payment_intent === "string" ? s.payment_intent : (s.payment_intent && s.payment_intent.id) || "";
 
   // Stripe peut renvoyer le même avis plusieurs fois : si la commande est déjà notée, on ne refait rien
@@ -48,14 +51,27 @@ exports.handler = async (event) => {
     adresse: [a.line1, a.line2, a.postal_code + " " + a.city, a.state, a.country].filter(Boolean).join(", "),
   };
 
-  let statut = "", suivi = { numero };
+  const vbn = Number(m.vbn || 0), vba = Number(m.vba || 0);
+  // Livres de la commande : détail premium/standard, ou ancienne forme (papier + quantité). Vision board seul : 0.
+  const livres = (premium + standard) || (m.papier ? Number(m.quantite || 1) : 0);
+  const statuts = [], suivi = { numero };
   if (m.papier === "creme") {
-    try { const job = await lulu(resume, adr, c); statut = "Lulu : impression créée (n° " + job.id + ")"; suivi.lulu_job = job.id; suivi.suivi_statut = "lulu"; }
-    catch (e) { statut = "⚠️ Lulu : échec, à passer à la main (" + e.message + ")"; suivi.suivi_statut = "lulu_echec"; console.error(e); }
-  } else {
-    statut = "À commander à la main sur TheBookEdition — " + detail;
+    try { const job = await lulu(resume, adr, c); statuts.push("Lulu : impression créée (n° " + job.id + ")"); suivi.lulu_job = job.id; suivi.suivi_statut = "lulu"; }
+    catch (e) { statuts.push("⚠️ Lulu : échec, à passer à la main (" + e.message + ")"); suivi.suivi_statut = "lulu_echec"; console.error(e); }
+  } else if (livres > 0) {
+    statuts.push("À commander à la main sur TheBookEdition — " + detail);
     suivi.suivi_statut = "a_commander";
   }
+  if (vba > 0) {
+    try { const g = await gelato(resume, adr, c, m, vba); statuts.push("Gelato : affiche vision board créée (n° " + g.id + ")"); suivi.gelato = g.id; if (!suivi.suivi_statut) suivi.suivi_statut = "gelato"; }
+    catch (e) { statuts.push("⚠️ Gelato : échec, affiche à commander à la main (" + e.message + ")"); suivi.suivi_statut = "gelato_echec"; console.error(e); }
+  }
+  if (vbn > 0) {
+    statuts.push("Vision board numérique (" + m.vbn_l + ", " + m.vbn_g + ") : téléchargé par le client sur la page de confirmation");
+    if (!suivi.suivi_statut) suivi.suivi_statut = "livree";
+  }
+  const statut = statuts.join(" · ");
+  resume.vision_board = [vbn ? vbn + " numérique (" + m.vbn_l + ", " + m.vbn_g + ")" : "", vba ? vba + " affiche (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + ");
   if (pi) { try { await noterSuivi(pi, suivi); } catch (e) { console.error("Suivi Stripe", e.message); } }
   await noter({ ...resume, statut });
   return { statusCode: 200, body: "ok" };
@@ -101,6 +117,34 @@ async function lulu(resume, adr, c) {
         // Région envoyée seulement où la poste en a besoin : en France, « IDF » (ajouté par Apple Pay) déclenche une alerte d’adresse chez Lulu.
         state_code: ["US", "CA", "AU", "MX", "BR"].includes(a.country) ? a.state || undefined : undefined,
         phone_number: c.phone || "", email: c.email,
+      },
+    }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error("création " + r.status + " " + JSON.stringify(j).slice(0, 200));
+  return j;
+}
+
+// Affiche A3 du vision board : commande créée chez Gelato (impression + expédition).
+async function gelato(resume, adr, c, m, quantite) {
+  if (!process.env.GELATO_API_KEY || !process.env.GELATO_PRODUCT_UID) throw new Error("réglages Gelato manquants");
+  const a = adr.address || {};
+  const nom = String(adr.name || c.name || "").trim(), esp = nom.indexOf(" ");
+  const cle = "a3-" + (m.vba_l === "en" ? "en" : "fr") + "-" + (m.vba_g === "garcon" ? "garcon" : "fille");
+  const r = await fetch((process.env.GELATO_API_BASE || "https://order.gelatoapis.com") + "/v4/orders", {
+    method: "POST",
+    headers: { "X-API-KEY": process.env.GELATO_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      orderType: "order",
+      orderReferenceId: resume.numero,
+      customerReferenceId: resume.email || resume.numero,
+      currency: "EUR",
+      items: [{ itemReferenceId: resume.numero + "-VB", productUid: process.env.GELATO_PRODUCT_UID, files: [{ type: "default", url: lienSigne(cle) }], quantity: quantite }],
+      shipmentMethodUid: process.env.GELATO_SHIPMENT || "normal",
+      shippingAddress: {
+        firstName: esp > 0 ? nom.slice(0, esp) : nom, lastName: esp > 0 ? nom.slice(esp + 1) : "-",
+        addressLine1: a.line1 || "", addressLine2: a.line2 || "", city: a.city || "", postCode: a.postal_code || "",
+        country: a.country || "FR", email: c.email || "", phone: c.phone || "",
       },
     }),
   });
