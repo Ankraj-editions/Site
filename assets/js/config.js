@@ -24,7 +24,7 @@ window.AK = {
   // PRIX
   //   afficherPrix: false = aucun prix visible sur le site (phase « me prévenir »).
   //   afficherPrix: true  = les prix ci-dessous s'affichent partout (précommande, vente).
-  // Le vrai prix payé est celui réglé dans Stripe / Amazon.
+  // Le prix payé est calculé dans netlify/functions/_regles.js (PRIX) : il doit être identique à ces prix (node outils/test-prix.js).
   afficherPrix: true,
   // Laissés vides tant que les prix sont masqués (sinon un curieux les verrait dans ce fichier).
   // Pour la précommande : écrire les prix ici, ex. "00,00 €", puis afficherPrix: true.
