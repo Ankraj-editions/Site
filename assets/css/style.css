@@ -2103,3 +2103,4 @@ html.cart-on {
 /* Menu : lien discret vers « Retrouver mes fichiers » */
 .fsm__files { display: inline-flex; align-items: center; gap: .8rem; margin-top: 2.4rem; padding: 1rem 1.8rem; border-radius: 99px; border: 1.5px solid rgba(244, 235, 219, .35); color: #f4ebdb; font-size: 1.5rem; font-weight: 600; text-decoration: none; width: fit-content; justify-self: start; align-self: end; }
 .fsm__files svg { width: 1.8rem; height: 1.8rem; }
+.cmd__retire { flex: none; padding: .7rem 1.3rem; border-radius: 99px; border: 1.5px solid rgba(59, 42, 32, .25); background: transparent; color: var(--encre-douce); font: inherit; font-size: 1.3rem; cursor: pointer; }

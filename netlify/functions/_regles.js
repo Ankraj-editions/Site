@@ -55,6 +55,8 @@ const vbLigne = (o) => ({ q: Number((o && o.q) || 0), l: o && o.l, g: o && o.g }
 function validerVB(o, nom, avecChoix) {
   const x = vbLigne(o);
   if (!Number.isInteger(x.q) || x.q < 0 || x.q > VB.maxParType) return "Quantité de " + nom + " invalide.";
+  // Numérique : un seul achat suffit (toutes les versions, téléchargeables à volonté).
+  if (!avecChoix && x.q > 1) return "Le vision board numérique se commande en un seul exemplaire : il comprend toutes les versions.";
   if (avecChoix && x.q > 0 && (!VB.langues[x.l] || !VB.genres[x.g])) return "Choisissez la langue et la version de l’" + nom + ".";
   return null;
 }

@@ -82,7 +82,7 @@
    <div class="cmd__cl" data-vb-l="vbn">
     <img src="img/fiche/vb-produit.jpg" alt="" width="52" height="65">
     <div class="cmd__cl-i"><b>Numérique à imprimer</b><small data-vb-d="vbn">Français + anglais · fille + garçon · téléchargement immédiat</small><span class="cmd__cl-p">5,90 €</span></div>
-    <div class="qty"><button type="button" data-dec="vbn" aria-label="Retirer un vision board numérique">−</button><output data-q="vbn">0</output><button type="button" data-inc="vbn" aria-label="Ajouter un vision board numérique">+</button></div>
+    <button class="cmd__retire" type="button" data-dec="vbn" aria-label="Retirer le vision board numérique">Retirer</button><output data-q="vbn" hidden>0</output>
    </div>
    <div class="cmd__cl" data-vb-l="vba">
     <img src="img/fiche/vb-produit.jpg" alt="" width="52" height="65">
@@ -160,7 +160,7 @@
 (function(){
   var PRIX={premium:22.90, standard:13.90, vbn:5.90, vba:12.90};
   var PORT_AFFICHE=4.90;            /* même valeur que VB.portAffiche dans _regles.js */
-  var MAX=6, SEUIL=19, MAXVB=3;     /* ≥ 19 € de livres → livraison 3,90 € ; sinon 5,90 € */
+  var MAX=6, SEUIL=19, MAXVB=3, MAXVBN=1; /* numérique : 1 seul (toutes les versions incluses) */     /* ≥ 19 € de livres → livraison 3,90 € ; sinon 5,90 € */
   var LANG={fr:'français',en:'anglais'}, GENRE={fille:'fille',garcon:'garçon'};
   var NOM={fr:'France hexagonale',om1:'Antilles, Guyane, Réunion, Mayotte',om2:'Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna',af:'Afrique',ww:''};
   var AMZ=(window.AK&&AK.amazonPremium)||'https://www.amazon.fr/dp/B0HTWNDMLF';
@@ -179,7 +179,7 @@
   function q(ed){ return (ed==='vbn'||ed==='vba')?cart[ed].q:cart[ed]; }
   function setQ(ed,v){
     v=Math.max(0,v);
-    if(ed==='vbn'||ed==='vba'){ cart[ed].q=Math.min(MAXVB,v); }
+    if(ed==='vbn'||ed==='vba'){ cart[ed].q=Math.min(ed==='vbn'?MAXVBN:MAXVB,v); }
     else { var autre= ed==='premium'?cart.standard:cart.premium; if(v+autre>MAX) v=MAX-autre; cart[ed]=v; }
     var o=$('[data-q="'+ed+'"]'); if(o) o.textContent=q(ed); maj(); sauver();
   }
@@ -228,7 +228,7 @@
     m.textContent=mt; m.hidden=!mt;
 
     /* Boutons + et − */
-    document.querySelectorAll('[data-inc]').forEach(function(b){ var t=b.getAttribute('data-inc'); b.disabled = (t==='vbn'||t==='vba') ? (cart[t].q>=MAXVB) : (total()>=MAX); });
+    document.querySelectorAll('[data-inc]').forEach(function(b){ var t=b.getAttribute('data-inc'); b.disabled = (t==='vbn'||t==='vba') ? (cart[t].q>=(t==='vbn'?MAXVBN:MAXVB)) : (total()>=MAX); if(t==='vbn') b.hidden=true; });
     document.querySelectorAll('[data-dec]').forEach(function(b){ b.disabled=(q(b.getAttribute('data-dec'))<=0); });
     var h=$('[data-cart-hint]'), ht='';
     if(surSite){
@@ -294,7 +294,7 @@
   });
   /* Chargement : panier enregistré, puis éventuels paramètres d'adresse (?premium=…&standard=…) */
   var st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){}
-  ['vbn','vba'].forEach(function(t){ if(st[t]&&st[t].q>0){ cart[t]={q:Math.min(MAXVB,+st[t].q||0),l:st[t].l==='en'?'en':'fr',g:st[t].g==='garcon'?'garcon':'fille'}; } });
+  ['vbn','vba'].forEach(function(t){ if(st[t]&&st[t].q>0){ cart[t]={q:Math.min(t==='vbn'?MAXVBN:MAXVB,+st[t].q||0),l:st[t].l==='en'?'en':'fr',g:st[t].g==='garcon'?'garcon':'fille'}; } });
   cart.premium=Math.max(0,+st.premium||0); cart.standard=Math.max(0,+st.standard||0);
   var qp=new URLSearchParams(location.search);
   var ip=+(qp.get('premium')||0), is=+(qp.get('standard')||0);

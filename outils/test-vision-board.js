@@ -54,6 +54,7 @@ fake.listen(4568, async () => {
   ok(/langue/.test(valider({ zone: "fr", vba: { q: 1, l: "de", g: "fille" } })), "affiche : langue inconnue → refusée");
   ok(/langue/.test(valider({ zone: "fr", vba: { q: 1 } })), "affiche sans langue ni version → refusée");
   ok(/vide/.test(valider({ zone: "om1" })), "panier vide → refusé");
+  ok(/un seul exemplaire/.test(valider({ vbn: { q: 2 }, renonciation: true })), "numérique × 2 → refusé (un seul accès suffit)");
   ok(valider({ zone: "om1", premium: 1, vbn: { q: 1, l: "fr", g: "fille" }, renonciation: true }) === null, "livre Outre-mer + vision board numérique → accepté");
 
   // 2. Page de paiement Stripe

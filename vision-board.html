@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',function(){
   var b=document.querySelector('[data-vb-add]');
   b.addEventListener('click',function(){
     var p=lire(), t=v('vbf'), o=p[t]||{q:0};
-    o.q=Math.min(3,(o.q||0)+1); if(t==='vba'){ o.l=v('vbl'); o.g=v('vbg'); } p[t]=o;
+    o.q=Math.min(t==='vbn'?1:3,(o.q||0)+1); if(t==='vba'){ o.l=v('vbl'); o.g=v('vbg'); } p[t]=o;
     if(t==='vba') p.zone='fr';
     ecrire(p);
     document.querySelector('[data-vb-ok]').hidden=false;
