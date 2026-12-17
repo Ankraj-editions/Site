@@ -38,16 +38,17 @@
   <div class="fsm__sun" aria-hidden="true"></div>
   <div class="fsm__top"><a class="brand" href="./" aria-label="Ankraj La Maison, accueil"><img src="img/logo-clair.png" alt="Ankraj La Maison" width="480" height="276"></a><button class="fsm__close" type="button">Fermer <i aria-hidden="true">×</i></button></div>
   <nav aria-label="Menu principal"><a href="./">Accueil</a><a href="produits.html">Nos produits</a><a href="notre-mission.html">La maison</a><a href="je-grandis.html#faq">Questions</a><a href="contact.html">Contact</a></nav>
+  <a class="fsm__files" href="fichiers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Retrouver mes fichiers</a>
   <div class="fsm__foot"><a class="btn btn--terre" href="je-grandis.html">Découvrir « Je Grandis »</a><a href="#" data-email></a></div>
 </div>
 <!-- ===== FIN HAUT COMMUN ===== -->
 <main id="contenu" tabindex="-1" class="cmd">
 <div class="cmd__in">
- <p class="cmd__step">Étape 1 sur 2 · <span>Livraison</span> → Paiement sécurisé</p>
+ <p class="cmd__step">Étape 1 sur 2 · <span data-step>Livraison</span> → Paiement sécurisé</p>
  <h1 class="cmd__h">Votre commande</h1>
- <p class="cmd__lead">Choisissez votre destination, puis composez votre commande.</p>
+ <p class="cmd__lead" data-lead>Choisissez votre destination, puis composez votre commande.</p>
 
- <fieldset class="cmd__f"><legend>Où livrer ?</legend>
+ <fieldset class="cmd__f" data-zone-bloc><legend>Où livrer ?</legend>
   <p class="cmd__auto" data-zone-auto hidden>Présélectionnée selon votre position. Vous pouvez la changer.</p>
   <div class="cmd__opts" data-zones>
    <label><input type="radio" name="zone" value="fr"><span>France hexagonale <small class="zone-amz">→ sur Amazon</small></span></label>
@@ -91,6 +92,22 @@
   </div>
   <p class="cmd__hint" data-vb-hint hidden></p>
   <p class="cmd__plus" data-vb-add><a href="vision-board.html">+ Ajouter « Mon Vision Board » à ma commande</a></p>
+  <div class="cmd__add" data-ajout hidden>
+   <button class="cmd__add-btn" type="button" data-ajout-btn aria-expanded="false">+ Ajouter un produit à mon panier</button>
+   <div class="cmd__add-list" data-ajout-list hidden>
+    <div class="cmd__cl">
+     <img src="img/cover.jpg" alt="" width="52" height="74">
+     <div class="cmd__cl-i"><b>Je Grandis · édition premium</b><small>Livre de coloriage · couverture mate</small><span class="cmd__cl-p">22,90 €</span></div>
+     <button class="cmd__add-go" type="button" data-ajout-ed="premium">Ajouter</button>
+    </div>
+    <div class="cmd__cl">
+     <img src="img/cover-standard.jpg" alt="" width="52" height="74">
+     <div class="cmd__cl-i"><b>Je Grandis · édition standard</b><small>Livre de coloriage · format A4</small><span class="cmd__cl-p">13,90 €</span></div>
+     <button class="cmd__add-go" type="button" data-ajout-ed="standard">Ajouter</button>
+    </div>
+    <p class="cmd__add-note">Les livres sont imprimés et livrés : on vous demandera ensuite où les livrer.</p>
+   </div>
+  </div>
   <label class="cmd__renonce" data-renonce hidden><input type="checkbox" data-renonce-cb> <span>Je demande à recevoir le vision board numérique tout de suite après le paiement, et je reconnais perdre ainsi mon droit de rétractation pour ce contenu numérique.</span></label>
  </fieldset>
 
@@ -166,8 +183,17 @@
     else { var autre= ed==='premium'?cart.standard:cart.premium; if(v+autre>MAX) v=MAX-autre; cart[ed]=v; }
     var o=$('[data-q="'+ed+'"]'); if(o) o.textContent=q(ed); maj(); sauver();
   }
+  /* Sans livre (vision board seul) : pas de choix de destination. Le numérique n'est pas livré,
+     l'affiche ne part qu'en France hexagonale. */
+  function sansLivres(){ return total()===0 && (cart.vbn.q>0 || cart.vba.q>0); }
+  function zoneEff(){ return sansLivres() ? 'fr' : val('zone'); }
   function maj(){
-    var z=val('zone'), surSite=livresSurSite(z), amz=(z==='fr'), devis=(z==='ww'||z==='af'||z==='om2');
+    var sl0=sansLivres();
+    $('[data-zone-bloc]').hidden=sl0;
+    $('[data-ajout]').hidden=!sl0;
+    $('[data-step]').textContent= sl0 ? 'Votre panier' : 'Livraison';
+    $('[data-lead]').textContent= sl0 ? 'Vérifiez votre panier, puis passez au paiement.' : 'Choisissez votre destination, puis composez votre commande.';
+    var z=zoneEff(), surSite=livresSurSite(z), amz=(z==='fr'), devis=(z==='ww'||z==='af'||z==='om2');
     /* Ce qui part vraiment au paiement sur le site */
     var L= surSite ? total() : 0;
     var n=cart.vbn.q, a=(z==='fr')?cart.vba.q:0;
@@ -242,11 +268,15 @@
   document.querySelectorAll('[data-dec]').forEach(function(b){ b.addEventListener('click',function(){ var ed=b.getAttribute('data-dec'); setQ(ed,q(ed)-1); }); });
   document.querySelectorAll('input[name="zone"]').forEach(function(r){r.addEventListener('change',function(){maj();sauver();});});
   $('[data-renonce-cb]').addEventListener('change',maj);
+  var ab=$('[data-ajout-btn]'); ab.addEventListener('click',function(){ var l=$('[data-ajout-list]'); l.hidden=!l.hidden; ab.setAttribute('aria-expanded', String(!l.hidden)); });
+  document.querySelectorAll('[data-ajout-ed]').forEach(function(b){ b.addEventListener('click',function(){
+    var ed=b.getAttribute('data-ajout-ed'); $('[data-ajout-list]').hidden=true; ab.setAttribute('aria-expanded','false');
+    setQ(ed,1); var zb=$('[data-zone-bloc]'); if(zb) zb.scrollIntoView({block:'start',behavior:'smooth'}); }); });
   var pl=$('[data-plus]'); if(pl) pl.addEventListener('click',function(){var g=$('[data-grp]'); g.dataset.force=1; g.hidden=false;});
   var gter=$('#g-ter'); if(gter) gter.addEventListener('input',function(){gter.dataset.touched=1;});
   $('[data-go]').addEventListener('click',function(e){
     e.preventDefault();
-    var go=this, z=val('zone'), n=cart.vbn.q, a=(z==='fr')?cart.vba.q:0;
+    var go=this, z=zoneEff(), n=cart.vbn.q, a=(z==='fr')?cart.vba.q:0;
     if(z==='fr' && n+a===0){ location.href=AMZ; return; }
     if(go.classList.contains('is-off')){ if(n>0 && !$('[data-renonce-cb]').checked){ var r=$('[data-renonce]'); r.classList.add('is-req'); r.scrollIntoView({block:'center',behavior:'smooth'}); } return; }
     if(window.AK && AK.paiementEnLigne){

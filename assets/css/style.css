@@ -2089,3 +2089,17 @@ html.cart-on {
 .center-page .rf .rf__err { min-height: 0; margin: 1.2rem 0 0; font-size: 1.5rem; color: #a3412a; }
 .center-page .rf .rf__err:empty { display: none; }
 .center-page .rf .rf__aide { margin: 2rem 0 0; font-size: 1.4rem; }
+
+/* Panier sans livre : ajouter un produit */
+.cmd__add { margin: 1.6rem 0 0; }
+.cmd__add-btn { width: 100%; padding: 1.3rem 1.6rem; border-radius: 1.4rem; border: 1.5px dashed rgba(59, 42, 32, .35); background: transparent; color: var(--encre); font: inherit; font-size: 1.5rem; font-weight: 600; cursor: pointer; text-align: center; }
+.cmd__add-btn[aria-expanded="true"] { border-style: solid; }
+.cmd__add-list { margin-top: 1rem; }
+.cmd__add-go { flex: none; padding: .8rem 1.5rem; border-radius: 99px; border: 0; background: var(--encre); color: var(--papier); font: inherit; font-size: 1.4rem; font-weight: 600; cursor: pointer; }
+.cmd__add-note { margin: .8rem 0 0; font-size: 1.3rem; color: var(--encre-douce); }
+/* Merci : pastille « À conserver » */
+.center-page .num__tag { display: inline-block; margin: 0 0 1.4rem; padding: .4rem 1.1rem; border-radius: 99px; background: var(--soleil); color: var(--encre); font-size: 1.2rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Menu : lien discret vers « Retrouver mes fichiers » */
+.fsm__files { display: inline-flex; align-items: center; gap: .8rem; margin-top: 2.4rem; padding: 1rem 1.8rem; border-radius: 99px; border: 1.5px solid rgba(244, 235, 219, .35); color: #f4ebdb; font-size: 1.5rem; font-weight: 600; text-decoration: none; width: fit-content; justify-self: start; align-self: end; }
+.fsm__files svg { width: 1.8rem; height: 1.8rem; }
