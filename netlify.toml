@@ -44,12 +44,12 @@
 # Liens courts des QR codes imprimés sur les planches : le mode d'emploi
 [[redirects]]
   from = "/guide-vision-board-en"
-  to = "/telechargements/ankraj-vision-board-guide-en.pdf"
+  to = "/vision-board-guide"
   status = 302
 
 [[redirects]]
   from = "/guide-vision-board"
-  to = "/telechargements/ankraj-vision-board-mode-emploi.pdf"
+  to = "/vision-board-guide"
   status = 302
 
 [[headers]]

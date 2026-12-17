@@ -4,7 +4,7 @@
 // Variables d'environnement Netlify (jamais dans le code) :
 //   STRIPE_SECRET_KEY, STRIPE_PRICE_BLANC (édition premium), SITE_URL
 // Le standard et le vision board sont facturés en price_data (pas besoin de Price Stripe dédié).
-const { ZONES, PRIX, VB, vbLigne, valider, livraisonPanier } = require("./_regles");
+const { ZONES, PRIX, VB, vbLigne, zoneAffiche, valider, livraisonPanier } = require("./_regles");
 const { nouveauNumero } = require("./_suivi");
 
 exports.handler = async (event) => {
@@ -38,16 +38,20 @@ exports.handler = async (event) => {
   if (vbn.q > 0) ligne("« Mon Vision Board » — numérique à imprimer (français + anglais, fille + garçon)", VB.prix.numerique, vbn.q);
   if (vba.q > 0) ligne("« Mon Vision Board » — affiche A3 imprimée (" + detailVB(vba) + ")", VB.prix.affiche, vba.q);
 
-  // Livraison : livres (Outre-mer) OU affiche (France hexagonale). Le numérique seul n'a pas de livraison.
-  let livraison = 0, nomLiv = "", pays = [], delai = null;
+  // Livraison : livres (Outre-mer) et/ou affiche, à la même adresse mais en deux colis.
+  // Les livres prennent l'option de livraison Stripe ; l'affiche ajoute sa propre ligne « colis séparé ».
+  // Le numérique seul n'a pas de livraison.
+  let livraison = 0, nomLiv = "", pays = [], delai = null, portAff = 0;
+  if (vba.q > 0) portAff = VB.portAffiche[d.zone];
   if (livres > 0) {
     const z = ZONES[d.zone];
     livraison = livraisonPanier(d.zone, premium * PRIX.premium + standard * PRIX.standard);
-    nomLiv = "Livraison suivie · " + z.nom; pays = z.pays; delai = z.delai.blanc;
+    nomLiv = "Livraison suivie des livres · " + z.nom; pays = z.pays; delai = z.delai.blanc;
+    if (portAff) ligne("Livraison de l’affiche (colis séparé) · " + z.nom, portAff, 1);
   } else if (vba.q > 0) {
-    const z = ZONES[d.zone];
-    livraison = VB.portAffiche;
-    nomLiv = "Livraison de l’affiche · " + z.nom; pays = z.pays; delai = [4, 8];
+    const z = zoneAffiche(d.zone);
+    livraison = portAff;
+    nomLiv = "Livraison de l’affiche · " + z.nom; pays = z.pays; delai = VB.delaiAffiche[d.zone];
   }
   if (pays.length) {
     pays.forEach((c, k) => p.set(`shipping_address_collection[allowed_countries][${k}]`, c));
@@ -63,7 +67,7 @@ exports.handler = async (event) => {
   }
   const sous = premium * PRIX.premium + standard * PRIX.standard + vbn.q * VB.prix.numerique + vba.q * VB.prix.affiche;
   // Klarna (paiement en plusieurs fois) : à partir de 30 € de commande, livraison comprise.
-  if (sous + livraison < 3000) p.set("excluded_payment_method_types[0]", "klarna");
+  if (sous + livraison + (livres > 0 ? portAff : 0) < 3000) p.set("excluded_payment_method_types[0]", "klarna");
 
   const meta = {
     zone: d.zone || "", premium: String(premium), standard: String(standard), imprimeur: livres ? "thebookedition" : "",

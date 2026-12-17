@@ -1,4 +1,4 @@
-const { ZONES } = require("./_regles");
+const { ZONES, VB } = require("./_regles");
 const { stripe, noterSuivi, numeroCommande } = require("./_suivi");
 // Reçoit la confirmation de paiement de Stripe, puis :
 //  - papier crème  → crée automatiquement l'impression chez Lulu (API Print Jobs)
@@ -145,7 +145,12 @@ async function gelato(resume, adr, c, m, quantite) {
       orderReferenceId: resume.numero,
       customerReferenceId: resume.email || resume.numero,
       currency: "EUR",
-      items: [{ itemReferenceId: resume.numero + "-VB", productUid: process.env.GELATO_PRODUCT_UID, files: [{ type: "default", url: lienSigne(cle) }], quantity: quantite }],
+      items: [{
+        itemReferenceId: resume.numero + "-VB", productUid: process.env.GELATO_PRODUCT_UID, files: [{ type: "default", url: lienSigne(cle) }], quantity: quantite,
+        // Hors France hexagonale (douane, octroi de mer) : notre prix de vente, pour la valeur déclarée.
+        // Andy est en franchise de TVA : le prix payé est aussi le prix hors TVA.
+        ...((a.country || "FR") !== "FR" ? { retailPriceInclVat: Number(((VB.prix.affiche * quantite) / 100).toFixed(2)) } : {}),
+      }],
       shipmentMethodUid: process.env.GELATO_SHIPMENT || "normal",
       shippingAddress: {
         firstName: esp > 0 ? nom.slice(0, esp) : nom, lastName: esp > 0 ? nom.slice(esp + 1) : "-",

@@ -41,16 +41,27 @@ function livraisonPanier(zone, sousTotal) {
 // « Mon Vision Board » (choix d'Andy, 17/12/2026) :
 //  - numérique : PDF à imprimer soi-même (A3 + A4 + exemple rempli), TOUTES les versions (français + anglais,
 //    fille + garçon, comme le bonus de la premium), vendu partout, sans livraison, sans choix à faire ;
-//  - affiche : imprimée et expédiée par Gelato (A3), en France hexagonale pour commencer.
-// Prix en centimes. PORT_AFFICHE : prix de livraison facturé au client, à ajuster selon le devis Gelato.
+//  - affiche : imprimée et expédiée par Gelato (A3, papier semi-brillant), dans un colis à part des livres.
+// Prix en centimes (choix d'Andy, 17/12/2026 : ne pas perdre d'argent après cotisations).
+// Livraison de l'affiche : un seul prix par commande, quelle que soit la quantité (Gelato : +0,25 € par affiche en plus).
+// Pays par zone : ceux où Gelato livre ce poster (pas les États-Unis ni le Royaume-Uni, vérifié par Andy le 17/12/2026).
 const VB = {
-  prix: { numerique: 590, affiche: 1290 },
-  portAffiche: 490,
-  zonesAffiche: ["fr"],
+  prix: { numerique: 590, affiche: 1490 },
+  portAffiche: { fr: 690, om1: 990, om2: 990, af: 990, ww: 990 },
+  delaiAffiche: { fr: [4, 8], om1: [8, 15], om2: [12, 20], af: [12, 20], ww: [6, 12] },
+  zonesAffiche: ["fr", "om1", "om2", "af", "ww"],
+  // « Autre pays » pour l'affiche : Europe (hors Royaume-Uni). Les livres, eux, y passent par un devis.
+  paysAfficheWW: ["BE", "LU", "CH", "DE", "AT", "NL", "ES", "PT", "IT", "IE"],
+  nomAfficheWW: "Europe (hors Royaume-Uni)",
   langues: { fr: "français", en: "anglais" },
   genres: { fille: "fille", garcon: "garçon" },
   maxParType: 3,
 };
+// Pays et nom d'une zone pour l'affiche.
+function zoneAffiche(zone) {
+  if (zone === "ww") return { nom: VB.nomAfficheWW, pays: VB.paysAfficheWW };
+  const z = ZONES[zone]; return z ? { nom: z.nom, pays: z.pays } : null;
+}
 const vbLigne = (o) => ({ q: Number((o && o.q) || 0), l: o && o.l, g: o && o.g });
 function validerVB(o, nom, avecChoix) {
   const x = vbLigne(o);
@@ -76,9 +87,10 @@ function valider({ zone, premium, standard, vbn, vba, renonciation }) {
   if (livres + n + a < 1) return "Votre panier est vide.";
   if (livres > MAX_TOTAL) return "6 exemplaires au maximum par commande.";
   if (livres > 0 && !ZONES[zone]) return "Destination non prise en charge.";
-  if (a > 0 && !VB.zonesAffiche.includes(zone)) return "L’affiche imprimée est livrée en France hexagonale. Ailleurs, choisissez la version numérique.";
-  if (a > 0 && livres > 0) return "L’affiche imprimée se commande séparément des livres.";
+  if (a > 0 && !VB.zonesAffiche.includes(zone)) return "Choisissez une destination pour l’affiche.";
+  // Livres + affiche : même adresse, deux colis (les livres en Outre-mer seulement, la France passe par Amazon).
+  if (a > 0 && livres > 0 && zone !== "om1") return "Les livres et l’affiche ne peuvent pas être livrés ensemble vers cette destination.";
   if (n > 0 && renonciation !== true) return "Cochez la case pour recevoir votre vision board numérique tout de suite.";
   return null;
 }
-module.exports = { ZONES, IMPRIMEUR, PRIX, MAX_TOTAL, SEUIL_PORT, VB, vbLigne, valider, fraisLivraison, livraisonPanier, OFFRE };
+module.exports = { ZONES, IMPRIMEUR, PRIX, MAX_TOTAL, SEUIL_PORT, VB, vbLigne, zoneAffiche, valider, fraisLivraison, livraisonPanier, OFFRE };

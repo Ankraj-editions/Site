@@ -48,9 +48,11 @@ fake.listen(4568, async () => {
   // 1. Règles du panier
   ok(/Cochez la case/.test(valider({ vbn: { q: 1 } })), "numérique sans la case de rétractation → refusé");
   ok(valider({ vbn: { q: 1 }, renonciation: true }) === null, "numérique seul avec la case → accepté (sans langue ni version à choisir)");
-  ok(/France hexagonale/.test(valider({ zone: "om1", vba: { q: 1, l: "fr", g: "fille" } })), "affiche vers les Antilles → refusée");
+  ok(valider({ zone: "om1", vba: { q: 1, l: "fr", g: "fille" } }) === null, "affiche vers les Antilles → acceptée");
+  ok(/destination/.test(valider({ zone: "xx", vba: { q: 1, l: "fr", g: "fille" } })), "affiche vers une destination inconnue → refusée");
   ok(valider({ zone: "fr", vba: { q: 1, l: "en", g: "garcon" } }) === null, "affiche en France hexagonale → acceptée");
-  ok(/séparément/.test(valider({ zone: "fr", premium: 1, vba: { q: 1, l: "fr", g: "fille" } })), "affiche + livres → refusé");
+  ok(valider({ zone: "om1", premium: 1, vba: { q: 1, l: "fr", g: "fille" } }) === null, "affiche + livres vers les Antilles → accepté (2 colis)");
+  ok(/ensemble/.test(valider({ zone: "fr", premium: 1, vba: { q: 1, l: "fr", g: "fille" } })), "affiche + livres en France hexagonale → refusé (livres sur Amazon)");
   ok(/langue/.test(valider({ zone: "fr", vba: { q: 1, l: "de", g: "fille" } })), "affiche : langue inconnue → refusée");
   ok(/langue/.test(valider({ zone: "fr", vba: { q: 1 } })), "affiche sans langue ni version → refusée");
   ok(/vide/.test(valider({ zone: "om1" })), "panier vide → refusé");
@@ -67,13 +69,17 @@ fake.listen(4568, async () => {
   ok(/^AK-\d{6}-[2-9A-HJKMNP-Z]{5}$/.test(p.get("metadata[numero]") || "") && p.get("payment_intent_data[description]") === "Commande " + p.get("metadata[numero]") + " · Ankraj La Maison", "n° de commande court donné au paiement + repris sur le reçu Stripe");
   ok(!p.has("payment_intent_data[metadata][numero]"), "n° pas dans les metadata du paiement (sinon l'avis Stripe croirait la commande déjà traitée)");
   r = await post({ zone: "fr", vba: { q: 2, l: "en", g: "garcon" } }); p = STRIPE_CREES.at(-1);
-  ok(r.statusCode === 200 && p.get("line_items[0][price_data][unit_amount]") === "1290" && p.get("line_items[0][quantity]") === "2", "affiche : 2 × 12,90 €");
-  ok(p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "490" && p.get("shipping_address_collection[allowed_countries][0]") === "FR", "affiche : livraison 4,90 € en France hexagonale");
+  ok(r.statusCode === 200 && p.get("line_items[0][price_data][unit_amount]") === "1490" && p.get("line_items[0][quantity]") === "2", "affiche : 2 × 14,90 €");
+  ok(p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "690" && p.get("shipping_address_collection[allowed_countries][0]") === "FR", "affiche : livraison 6,90 € en France hexagonale (une seule pour 2 affiches)");
   r = await post({ zone: "om1", premium: 1, vbn: { q: 1 }, renonciation: true }); p = STRIPE_CREES.at(-1);
   ok(r.statusCode === 200 && p.get("line_items[0][price]") === "price_premium" && p.get("line_items[1][price_data][unit_amount]") === "590", "panier mixte : premium + vision board");
   ok(p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "390" && p.get("shipping_address_collection[allowed_countries][0]") === "GP", "panier mixte : livraison Outre-mer des livres (3,90 €)");
-  r = await post({ zone: "om1", vba: { q: 1, l: "fr", g: "fille" } });
-  ok(r.statusCode === 400, "affiche hors France refusée aussi par le serveur");
+  r = await post({ zone: "om1", vba: { q: 1, l: "fr", g: "fille" } }); p = STRIPE_CREES.at(-1);
+  ok(r.statusCode === 200 && p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "990" && p.get("shipping_address_collection[allowed_countries][1]") === "MQ", "affiche seule vers les Antilles : 9,90 €");
+  r = await post({ zone: "ww", vba: { q: 1, l: "en", g: "fille" } }); p = STRIPE_CREES.at(-1);
+  ok(r.statusCode === 200 && p.get("shipping_address_collection[allowed_countries][0]") === "BE" && ![...p.values()].includes("US") && ![...p.values()].includes("GB"), "affiche « autre pays » : Europe, ni États-Unis ni Royaume-Uni");
+  r = await post({ zone: "om1", premium: 1, vba: { q: 1, l: "fr", g: "garcon" } }); p = STRIPE_CREES.at(-1);
+  ok(r.statusCode === 200 && p.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]") === "390" && /colis séparé/.test(p.get("line_items[2][price_data][product_data][name]") || "") && p.get("line_items[2][price_data][unit_amount]") === "990", "livre + affiche aux Antilles : livraison livres 3,90 € + ligne « livraison de l'affiche (colis séparé) » 9,90 €");
 
   // 3. Avis de paiement Stripe → Gelato
   const mk = (id, meta, adresse) => { const pi = "pi_" + id; PI[pi] = { id: pi, metadata: {} };
@@ -104,12 +110,17 @@ fake.listen(4568, async () => {
   const aff = mk("AFFxxxxxxxx2", { zone: "fr", vba: "1", vba_l: "en", vba_g: "garcon", vbn: "0", premium: "0", standard: "0" }, true);
   r = await avis(aff);
   const g = GELATO[0] || { items: [{}], shippingAddress: {} };
-  ok(GELATO.length === 1 && g.items[0].productUid === "flat_a3_test_uid" && g.items[0].quantity === 1, "affiche : commande créée chez Gelato (bon produit, quantité 1)");
+  ok(GELATO.length >= 1 && g.items[0].productUid === "flat_a3_test_uid" && g.items[0].quantity === 1, "affiche : commande créée chez Gelato (bon produit, quantité 1)");
   ok(g.shippingAddress.firstName === "Prénom" && g.shippingAddress.lastName === "Nom" && g.shippingAddress.postCode === "94100" && g.shippingAddress.country === "FR", "affiche : adresse transmise à Gelato");
   ok(/fichier\?f=a3-en-garcon&exp=\d+&sig=[0-9a-f]{40}$/.test(g.items[0].files[0].url), "affiche : Gelato reçoit un lien signé vers la planche A3 anglaise garçon");
   ok(PI[aff.payment_intent].metadata.suivi_statut === "gelato" && PI[aff.payment_intent].metadata.gelato === "gel-1", "affiche : suivi Gelato rangé sur le paiement");
+  ok(!("retailPriceInclVat" in g.items[0]), "affiche en France : pas de valeur douane envoyée");
+  const affOM = mk("AFFxxxxxxx11", { zone: "om1", vba: "2", vba_l: "fr", vba_g: "fille", vbn: "0", premium: "0", standard: "0" }, true);
+  affOM.collected_information.shipping_details.address.country = "MQ";
+  r = await avis(affOM); const gOM = GELATO.at(-1).items[0];
+  ok(gOM.retailPriceInclVat === 29.8 && gOM.quantity === 2, "affiche en Martinique : prix de vente (2 × 14,90 €) transmis à Gelato pour la douane");
   r = await avis(aff);
-  ok(r.body === "déjà traitée" && GELATO.length === 1, "avis Stripe en double : pas de 2e affiche imprimée");
+  ok(r.body === "déjà traitée" && GELATO.length === 2, "avis Stripe en double : pas de 2e affiche imprimée");
   gelatoEnPanne = true;
   const aff2 = mk("AFFxxxxxxxx3", { zone: "fr", vba: "1", vba_l: "fr", vba_g: "fille", vbn: "0" }, true);
   r = await avis(aff2);

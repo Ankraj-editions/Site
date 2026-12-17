@@ -86,7 +86,7 @@
    </div>
    <div class="cmd__cl" data-vb-l="vba">
     <img src="img/fiche/vb-produit.jpg" alt="" width="52" height="65">
-    <div class="cmd__cl-i"><b>Affiche A3 imprimée</b><small data-vb-d="vba">Livrée en France hexagonale</small><span class="cmd__cl-p">12,90 €</span></div>
+    <div class="cmd__cl-i"><b>Affiche A3 imprimée</b><small data-vb-d="vba">Imprimée et livrée</small><span class="cmd__cl-p">14,90 €</span></div>
     <div class="qty"><button type="button" data-dec="vba" aria-label="Retirer une affiche">−</button><output data-q="vba">0</output><button type="button" data-inc="vba" aria-label="Ajouter une affiche">+</button></div>
    </div>
   </div>
@@ -128,7 +128,7 @@
  <section class="cmd__recap" aria-label="Récapitulatif">
   <dl>
    <div><dt data-l-livres>1 livre</dt><dd data-v-livres>22,90 €</dd></div>
-   <div><dt>Livraison</dt><dd data-v-liv>3,90 €</dd></div>
+   <div><dt data-l-liv>Livraison</dt><dd data-v-liv>3,90 €</dd></div>
    <div class="cmd__tot"><dt>Total</dt><dd data-v-tot>28,80 €</dd></div>
   </dl>
   <a class="btn btn--terre cmd__go" href="#" data-go>Continuer vers le paiement</a>
@@ -158,8 +158,8 @@
 </div>
 <script>
 (function(){
-  var PRIX={premium:22.90, standard:13.90, vbn:5.90, vba:12.90};
-  var PORT_AFFICHE=4.90;            /* même valeur que VB.portAffiche dans _regles.js */
+  var PRIX={premium:22.90, standard:13.90, vbn:5.90, vba:14.90};
+  var PORT_AFFICHE={fr:6.90, om1:9.90, om2:9.90, af:9.90, ww:9.90}; /* mêmes valeurs que VB.portAffiche dans _regles.js */
   var MAX=6, SEUIL=19, MAXVB=3, MAXVBN=1; /* numérique : 1 seul (toutes les versions incluses) */     /* ≥ 19 € de livres → livraison 3,90 € ; sinon 5,90 € */
   var LANG={fr:'français',en:'anglais'}, GENRE={fille:'fille',garcon:'garçon'};
   var NOM={fr:'France hexagonale',om1:'Antilles, Guyane, Réunion, Mayotte',om2:'Polynésie, Nouvelle-Calédonie, Wallis-et-Futuna',af:'Afrique',ww:''};
@@ -185,7 +185,7 @@
   }
   /* Sans livre (vision board seul) : pas de choix de destination. Le numérique n'est pas livré,
      l'affiche ne part qu'en France hexagonale. */
-  function sansLivres(){ return total()===0 && (cart.vbn.q>0 || cart.vba.q>0); }
+  function sansLivres(){ return total()===0 && cart.vbn.q>0 && cart.vba.q===0; } /* numérique seul : rien à livrer */
   function zoneEff(){ return sansLivres() ? 'fr' : val('zone'); }
   function maj(){
     var sl0=sansLivres();
@@ -196,11 +196,11 @@
     var z=zoneEff(), surSite=livresSurSite(z), amz=(z==='fr'), devis=(z==='ww'||z==='af'||z==='om2');
     /* Ce qui part vraiment au paiement sur le site */
     var L= surSite ? total() : 0;
-    var n=cart.vbn.q, a=(z==='fr')?cart.vba.q:0;
+    var n=cart.vbn.q, a=cart.vba.q;
     var vb=n+a, items=L+vb;
     var sl= surSite ? cart.premium*PRIX.premium+cart.standard*PRIX.standard : 0;
     var sv= n*PRIX.vbn + a*PRIX.vba;
-    var liv= L>0 ? (sl>=SEUIL?3.90:5.90) : (a>0 ? PORT_AFFICHE : 0);
+    var livL= L>0 ? (sl>=SEUIL?3.90:5.90) : 0, livA= a>0 ? (PORT_AFFICHE[z]||PORT_AFFICHE.ww) : 0, liv=livL+livA; /* livres et affiche : deux colis */
 
     /* Livres : panier sur le site seulement pour l'Outre-mer (om1) */
     $('[data-qte-bloc]').hidden = !surSite && !(amz && total()>0);
@@ -213,9 +213,11 @@
     var hasVB = cart.vbn.q>0 || cart.vba.q>0;
     document.querySelectorAll('[data-vb-l]').forEach(function(el){ el.hidden = !(cart[el.getAttribute('data-vb-l')].q>0); });
     var dn=$('[data-vb-d="vbn"]'); if(dn) dn.textContent='Français + anglais · fille + garçon · téléchargement immédiat';
-    var da=$('[data-vb-d="vba"]'); if(da) da.textContent='Livrée en France hexagonale · '+LANG[cart.vba.l]+', version '+GENRE[cart.vba.g];
+    var da=$('[data-vb-d="vba"]'); if(da) da.textContent='Imprimée et livrée · '+LANG[cart.vba.l]+', version '+GENRE[cart.vba.g];
     var vh=$('[data-vb-hint]'), vt='';
-    if(cart.vba.q>0 && z!=='fr') vt='L’affiche imprimée est livrée en France hexagonale. Pour cette destination, choisissez la version numérique : elle n’est pas comptée dans cette commande.';
+    if(a>0 && L>0) vt='Les livres et l’affiche arrivent dans deux colis séparés, à la même adresse.';
+    if(a>0 && z==='ww') vt=(vt?vt+' ':'')+'L’affiche est livrée en Europe (hors Royaume-Uni).';
+    if(a>0 && z!=='fr') vt=(vt?vt+' ':'')+'Hors France hexagonale, des taxes d’importation (octroi de mer, TVA locale ou droits de douane) peuvent vous être demandées à la livraison.';
     else if(cart.vba.q>0 && total()>0 && amz) vt='';
     vh.textContent=vt; vh.hidden=!vt;
     $('[data-vb-add]').hidden = hasVB;
@@ -224,7 +226,7 @@
     /* Message de destination (seulement s'il n'y a rien à payer sur le site) */
     var m=$('[data-msg]'), mt='';
     if(amz && vb===0) mt='La France hexagonale est livrée par Amazon : les frais et le délai dépendent de votre adresse et de votre compte Amazon, et s’affichent avant le paiement.';
-    else if(devis && total()>0) mt='Pour les livres vers cette destination, nous établissons un devis sur mesure. Indiquez-nous le pays, la ville et le nombre d’exemplaires : nous revenons vers vous sous 48 h avec un prix et un délai.'+(vb?' Le vision board numérique, lui, se règle tout de suite ci-dessous.':'');
+    else if(devis && total()>0) mt='Pour les livres vers cette destination, nous établissons un devis sur mesure. Indiquez-nous le pays, la ville et le nombre d’exemplaires : nous revenons vers vous sous 48 h avec un prix et un délai.'+(vb?' Le vision board, lui, se règle tout de suite ci-dessous.':'');
     m.textContent=mt; m.hidden=!mt;
 
     /* Boutons + et − */
@@ -245,6 +247,7 @@
     $('[data-l-livres]').textContent= lignes.length?lignes.join(' + '):'Votre commande';
     $('[data-v-livres]').textContent= items>0?eur(sl+sv):'—';
     $('[data-v-liv]').textContent= items>0?(liv>0?eur(liv):'Aucune (téléchargement)'):'—';
+    $('[data-l-liv]').textContent= (livL>0&&livA>0)?'Livraison (2 colis)':'Livraison';
     $('[data-v-tot]').textContent= items>0?eur(sl+sv+liv):'—';
     var go=$('[data-go]'), versAmazon=(amz && vb===0);
     go.hidden = devis && vb===0;
@@ -258,7 +261,7 @@
     var ter=$('#g-ter'); if(ter && !ter.dataset.touched) ter.value=NOM[z]||'';
     var ml=$('[data-mailto]'); if(ml){ ml.href='mailto:'+((window.AK&&AK.email)||'contact@ankrajlamaison.com')+'?subject='+encodeURIComponent('Commande groupée Je Grandis'); }
     var d=DELAI[z]||DELAI.om1, now=new Date();
-    if(!(surSite&&L>0) && a>0) d={fab:[2,4],liv:[2,4]};
+    if(!(surSite&&L>0) && a>0) d= z==='fr' ? {fab:[2,4],liv:[2,4]} : {fab:[2,4],liv:[6,14]};
     var A=ouvrables(ouvres(now,d.fab[0]),d.liv[0]), B=ouvrables(ouvres(now,d.fab[1]),d.liv[1]);
     var fab=$('[data-fab]'); if(fab) fab.textContent=d.fab[0]+' à '+d.fab[1]+' jours ouvrés';
     var eta=$('[data-eta]'); if(eta) eta.textContent='Entre le '+jour(A)+' et le '+jour(B);
@@ -311,7 +314,7 @@
   }
   var zq=qp.get('zone'), auto=false;
   if(zq && !document.querySelector('input[name="zone"][value="'+zq+'"]')) zq=null;
-  var zr=zq || st.zone || (cart.vba.q>0 && !total() ? 'fr' : null);
+  var zr=zq || st.zone || null;
   if(!zr){ zr=zoneProbable(); auto=true; }
   var za=$('[data-zone-auto]'); if(za) za.hidden=!auto;
   if(zr){ var zi=document.querySelector('input[name="zone"][value="'+zr+'"]'); if(zi) zi.checked=true; }
