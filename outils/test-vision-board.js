@@ -77,8 +77,8 @@ fake.listen(4568, async () => {
   // 3. Avis de paiement Stripe → Gelato
   const mk = (id, meta, adresse) => { const pi = "pi_" + id; PI[pi] = { id: pi, metadata: {} };
     const s = { id: "cs_test_" + id, payment_status: "paid", payment_intent: pi, amount_total: 1780, metadata: meta,
-      customer_details: { email: "client@ex.fr", phone: "+33600000000", name: "Awa Diallo" },
-      collected_information: adresse ? { shipping_details: { name: "Awa Diallo", address: { line1: "3 rue des Lilas", postal_code: "94100", city: "Saint-Maur", country: "FR" } } } : undefined };
+      customer_details: { email: "client@ex.fr", phone: "+33600000000", name: "Prénom Nom" },
+      collected_information: adresse ? { shipping_details: { name: "Prénom Nom", address: { line1: "3 rue des Lilas", postal_code: "94100", city: "Saint-Maur", country: "FR" } } } : undefined };
     SESS[s.id] = s; return s; };
   const sign = (b) => { const t = Math.floor(Date.now() / 1000); return "t=" + t + ",v1=" + crypto.createHmac("sha256", "whsec_test").update(t + "." + b).digest("hex"); };
   const avis = (s) => { const b = JSON.stringify({ type: "checkout.session.completed", data: { object: s } }); return wh.handler({ headers: { "stripe-signature": sign(b) }, body: b }); };
@@ -88,7 +88,7 @@ fake.listen(4568, async () => {
   ok(r.statusCode === 200 && PI[num.payment_intent].metadata.suivi_statut === "livree" && GELATO.length === 0, "numérique seul : commande « livrée », rien chez Gelato ni TheBookEdition");
   const ml = MAILS[0] || { to: [{}], sender: {} };
   ok(MAILS.length === 1 && ml.to[0].email === "client@ex.fr" && ml.sender.email === "contact@ankrajlamaison.com", "numérique : e-mail envoyé au client, depuis contact@ankrajlamaison.com");
-  ok(ml.htmlContent.includes("/merci.html?commande=" + num.id) && ml.htmlContent.includes("Awa"), "e-mail : lien vers ses fichiers + prénom");
+  ok(ml.htmlContent.includes("/merci.html?commande=" + num.id) && ml.htmlContent.includes("Prénom"), "e-mail : lien vers ses fichiers + prénom");
   ok(PI[num.payment_intent].metadata.numero === "AK-261217-7F2QK" && ml.htmlContent.includes("AK-261217-7F2QK") && ml.htmlContent.includes("/fichiers.html"), "le n° donné au paiement est gardé (suivi + e-mail)");
   delete process.env.BREVO_API_KEY;
   const num3 = mk("NUMxxxxxxx10", { vbn: "1", vba: "0", numero: "AK-261217-ABCDE" });
@@ -104,7 +104,7 @@ fake.listen(4568, async () => {
   r = await avis(aff);
   const g = GELATO[0] || { items: [{}], shippingAddress: {} };
   ok(GELATO.length === 1 && g.items[0].productUid === "flat_a3_test_uid" && g.items[0].quantity === 1, "affiche : commande créée chez Gelato (bon produit, quantité 1)");
-  ok(g.shippingAddress.firstName === "Awa" && g.shippingAddress.lastName === "Diallo" && g.shippingAddress.postCode === "94100" && g.shippingAddress.country === "FR", "affiche : adresse transmise à Gelato");
+  ok(g.shippingAddress.firstName === "Prénom" && g.shippingAddress.lastName === "Nom" && g.shippingAddress.postCode === "94100" && g.shippingAddress.country === "FR", "affiche : adresse transmise à Gelato");
   ok(/fichier\?f=a3-en-garcon&exp=\d+&sig=[0-9a-f]{40}$/.test(g.items[0].files[0].url), "affiche : Gelato reçoit un lien signé vers la planche A3 anglaise garçon");
   ok(PI[aff.payment_intent].metadata.suivi_statut === "gelato" && PI[aff.payment_intent].metadata.gelato === "gel-1", "affiche : suivi Gelato rangé sur le paiement");
   r = await avis(aff);
