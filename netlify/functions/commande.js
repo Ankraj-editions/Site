@@ -2,7 +2,7 @@
 //  - livres « Je Grandis » (premium et/ou standard) pour l'Outre-mer (la France passe par Amazon) ;
 //  - « Mon Vision Board » numérique (partout, sans livraison) et/ou affiche Gelato (France hexagonale).
 // Variables d'environnement Netlify (jamais dans le code) :
-//   STRIPE_SECRET_KEY, STRIPE_PRICE_BLANC (édition premium), SITE_URL
+//   STRIPE_SECRET_KEY, SITE_URL (STRIPE_PRICE_BLANC n’est plus utilisé : le premium est facturé au prix du site)
 // Le standard et le vision board sont facturés en price_data (pas besoin de Price Stripe dédié).
 const { ZONES, PRIX, VB, vbLigne, zoneAffiche, valider, livraisonPanier } = require("./_regles");
 const { nouveauNumero } = require("./_suivi");
@@ -28,11 +28,9 @@ exports.handler = async (event) => {
     p.set(`line_items[${i}][quantity]`, String(q));
     i++;
   };
-  if (premium > 0) {
-    p.set(`line_items[${i}][price]`, process.env.STRIPE_PRICE_BLANC);
-    p.set(`line_items[${i}][quantity]`, String(premium));
-    i++;
-  }
+  // Premium facturé au prix du site (PRIX.premium), et non plus au prix enregistré dans Stripe
+  // (STRIPE_PRICE_BLANC était resté à 24,90 € alors que le site affiche 22,90 € : corrigé le 17/12/2026).
+  if (premium > 0) ligne("« Je Grandis » — édition premium", PRIX.premium, premium);
   if (standard > 0) ligne("« Je Grandis » — édition standard", PRIX.standard, standard);
   const detailVB = (o) => VB.langues[o.l] + ", version " + VB.genres[o.g];
   if (vbn.q > 0) ligne("« Mon Vision Board » — numérique à imprimer (français + anglais, fille + garçon)", VB.prix.numerique, vbn.q);
