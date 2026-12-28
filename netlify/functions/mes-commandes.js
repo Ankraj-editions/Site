@@ -31,7 +31,9 @@ function autorise(saisi) {
   return crypto.timingSafeEqual(h(saisi), h(vrai));
 }
 
-// Les commandes = les paiements Stripe terminés du site (ceux qui ont un papier dans leurs metadata).
+// Les commandes = les paiements Stripe terminés du site. On les reconnaît à leur contenu : livres, vision board,
+// ou « papier » pour les anciennes (avant le 11/12/2026). Se fier au seul papier cachait toutes les nouvelles commandes.
+const duSite = (m) => !!m && (!!m.papier || ["premium", "standard", "vbn", "vba"].some((k) => Number(m[k]) > 0));
 async function lister() {
   const sessions = [];
   let apres = "";
@@ -43,7 +45,7 @@ async function lister() {
     apres = page.data[page.data.length - 1].id;
   }
   const commandes = sessions
-    .filter((s) => s.metadata && s.metadata.papier && s.payment_status === "paid")
+    .filter((s) => duSite(s.metadata) && s.payment_status === "paid")
     .map(versCommande);
 
   // Impressions Lulu pas encore terminées : on demande où elles en sont.
@@ -74,9 +76,10 @@ function versCommande(s) {
   const a = adr.address || {};
   const c = s.customer_details || {};
   return {
-    pi: p.id, session: s.id, numero: pm.numero || "", creee: s.created,
+    pi: p.id, session: s.id, numero: pm.numero || m.numero || "", creee: s.created,
     date: new Date(s.created * 1000).toISOString(),
-    papier: m.papier, imprimeur: m.imprimeur, quantite: Number(m.quantite || 1), zone: m.zone,
+    papier: m.papier, imprimeur: m.imprimeur, zone: m.zone,
+    quantite: Number(m.premium || 0) + Number(m.standard || 0) || Number(m.quantite || 0) || Number(m.vbn || 0) + Number(m.vba || 0),
     montant: (s.amount_total || 0) / 100,
     nom: adr.name || c.name || "", email: c.email || "", telephone: c.phone || "",
     adresse: [a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(" "), a.state, a.country].filter(Boolean).join(", "),
