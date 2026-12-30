@@ -9,6 +9,9 @@ const GENRES = { fille: "fille", garcon: "garcon" };
 const FICHIERS = {};
 for (const [k, n] of Object.entries(NOMS)) for (const [l, L] of Object.entries(LANGUES)) for (const [g, G] of Object.entries(GENRES)) FICHIERS[k + "-" + l + "-" + g] = [k + "-" + l + "-" + g + ".pdf", "Ankraj_VisionBoard_" + n + "_" + L + "_" + G + ".pdf"];
 for (const [l, L] of Object.entries(LANGUES)) FICHIERS["exemple-" + l] = ["exemple-" + l + ".pdf", "Ankraj_VisionBoard_exemple_" + L + ".pdf"];
+// Vision board adulte « La méthode Ankraj » : réservé aux acheteurs (telechargement.js), jamais servi par la page bonus.
+FICHIERS["adulte-guide"] = ["adulte-guide.pdf", "Ankraj_La_methode_Ankraj_guide.pdf"];
+FICHIERS["adulte-fiche"] = ["adulte-fiche.pdf", "Ankraj_La_methode_Ankraj_feuille_A3.pdf"];
 const json = (code, obj) => ({ statusCode: code, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(obj) });
 function envoyer(cle) {
   const f = FICHIERS[cle];

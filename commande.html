@@ -77,12 +77,17 @@
   <p class="cmd__amz" data-amz-note hidden>Les livres sont livrés en France hexagonale par Amazon : <a href="#" data-amz-link target="_blank" rel="noopener">commander « Je Grandis » sur Amazon →</a></p>
  </fieldset>
 
- <fieldset class="cmd__f" data-vb-bloc><legend>Mon Vision Board</legend>
+ <fieldset class="cmd__f" data-vb-bloc><legend>Vision boards à imprimer</legend>
   <div class="cmd__cart">
    <div class="cmd__cl" data-vb-l="vbn">
     <img src="img/fiche/vb-produit.jpg" alt="" width="52" height="65">
-    <div class="cmd__cl-i"><b>Numérique à imprimer</b><small data-vb-d="vbn">Français + anglais · fille + garçon · téléchargement immédiat</small><span class="cmd__cl-p">5,90 €</span></div>
+    <div class="cmd__cl-i"><b>Mon Vision Board · enfant</b><small data-vb-d="vbn">Numérique · français + anglais · fille + garçon · téléchargement immédiat</small><span class="cmd__cl-p">5,90 €</span></div>
     <button class="cmd__retire" type="button" data-dec="vbn" aria-label="Retirer le vision board numérique">Retirer</button><output data-q="vbn" hidden>0</output>
+   </div>
+   <div class="cmd__cl" data-vb-l="adu">
+    <img src="img/adulte/produit.jpg" alt="" width="52" height="58">
+    <div class="cmd__cl-i"><b>La méthode Ankraj</b><small>Vision board adulte · guide + feuille A3 · téléchargement immédiat</small><span class="cmd__cl-p">6,90 €</span></div>
+    <button class="cmd__retire" type="button" data-dec="adu" aria-label="Retirer La méthode Ankraj">Retirer</button><output data-q="adu" hidden>0</output>
    </div>
    <div class="cmd__cl" data-vb-l="vba">
     <img src="img/fiche/vb-produit.jpg" alt="" width="52" height="65">
@@ -91,7 +96,8 @@
    </div>
   </div>
   <p class="cmd__hint" data-vb-hint hidden></p>
-  <p class="cmd__plus" data-vb-add><a href="vision-board.html">+ Ajouter « Mon Vision Board » à ma commande</a></p>
+  <p class="cmd__plus" data-vb-add="vbn"><a href="vision-board.html">+ Ajouter « Mon Vision Board », pour un enfant (5,90 €)</a></p>
+  <p class="cmd__plus" data-vb-add="adu"><a href="methode-ankraj.html">+ Ajouter « La méthode Ankraj », pour un adulte (6,90 €)</a></p>
   <div class="cmd__add" data-ajout hidden>
    <button class="cmd__add-btn" type="button" data-ajout-btn aria-expanded="false">+ Ajouter un produit à mon panier</button>
    <div class="cmd__add-list" data-ajout-list hidden>
@@ -108,7 +114,7 @@
     <p class="cmd__add-note">Les livres sont imprimés et livrés : on vous demandera ensuite où les livrer.</p>
    </div>
   </div>
-  <label class="cmd__renonce" data-renonce hidden><input type="checkbox" data-renonce-cb> <span>Je demande à recevoir le vision board numérique tout de suite après le paiement, et je reconnais perdre ainsi mon droit de rétractation pour ce contenu numérique.</span></label>
+  <label class="cmd__renonce" data-renonce hidden><input type="checkbox" data-renonce-cb> <span>Je demande à recevoir mes fichiers numériques tout de suite après le paiement, et je reconnais perdre ainsi mon droit de rétractation pour ce contenu numérique.</span></label>
  </fieldset>
 
  <div class="cmd__msg" data-msg hidden></div>
@@ -158,7 +164,7 @@
 </div>
 <script>
 (function(){
-  var PRIX={premium:22.90, standard:13.90, vbn:5.90, vba:14.90};
+  var PRIX={premium:22.90, standard:13.90, vbn:5.90, vba:14.90, adu:6.90};
   var PORT_AFFICHE={fr:6.90, om1:9.90, om2:9.90, af:9.90, ww:9.90}; /* mêmes valeurs que VB.portAffiche dans _regles.js */
   var MAX=6, SEUIL=19, MAXVB=3, MAXVBN=1; /* numérique : 1 seul (toutes les versions incluses) */     /* ≥ 19 € de livres → livraison 3,90 € ; sinon 5,90 € */
   var LANG={fr:'français',en:'anglais'}, GENRE={fille:'fille',garcon:'garçon'};
@@ -166,26 +172,26 @@
   var AMZ=(window.AK&&AK.amazonPremium)||'https://www.amazon.fr/dp/B0HTWNDMLF';
   var DELAI={om1:{fab:[3,5],liv:[3,8]}, om2:{fab:[3,5],liv:[3,8]}, af:{fab:[3,5],liv:[3,8]}};
   var K='akPanier';
-  var cart={premium:0, standard:0, vbn:{q:0,l:'fr',g:'fille'}, vba:{q:0,l:'fr',g:'fille'}};
+  var cart={premium:0, standard:0, vbn:{q:0,l:'fr',g:'fille'}, vba:{q:0,l:'fr',g:'fille'}, adu:{q:0}};
   function eur(n){return n.toFixed(2).replace('.',',')+' €';}
   function $(s){return document.querySelector(s);}
   function val(n){var r=document.querySelector('input[name="'+n+'"]:checked');return r?r.value:null;}
   function ouvres(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);var w=d.getDay();if(w&&w<6)n--;}return d;}
   function ouvrables(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);if(d.getDay())n--;}return d;}
   function jour(d){return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});}
-  function sauver(){ try{ localStorage.setItem(K, JSON.stringify({premium:cart.premium,standard:cart.standard,vbn:cart.vbn,vba:cart.vba,zone:val('zone')})); }catch(e){} if(window.akMajPanier) window.akMajPanier(); }
+  function sauver(){ try{ localStorage.setItem(K, JSON.stringify({premium:cart.premium,standard:cart.standard,vbn:cart.vbn,vba:cart.vba,adu:cart.adu,zone:val('zone')})); }catch(e){} if(window.akMajPanier) window.akMajPanier(); }
   function livresSurSite(z){ return z==='om1'; }             /* France : Amazon · Pacifique/Afrique/autre : devis */
   function total(){return cart.premium+cart.standard;}
-  function q(ed){ return (ed==='vbn'||ed==='vba')?cart[ed].q:cart[ed]; }
+  function q(ed){ return typeof cart[ed]==='object'?cart[ed].q:cart[ed]; }
   function setQ(ed,v){
     v=Math.max(0,v);
-    if(ed==='vbn'||ed==='vba'){ cart[ed].q=Math.min(ed==='vbn'?MAXVBN:MAXVB,v); }
+    if(typeof cart[ed]==='object'){ cart[ed].q=Math.min(ed==='vba'?MAXVB:MAXVBN,v); }
     else { var autre= ed==='premium'?cart.standard:cart.premium; if(v+autre>MAX) v=MAX-autre; cart[ed]=v; }
     var o=$('[data-q="'+ed+'"]'); if(o) o.textContent=q(ed); maj(); sauver();
   }
   /* Sans livre (vision board seul) : pas de choix de destination. Le numérique n'est pas livré,
      l'affiche ne part qu'en France hexagonale. */
-  function sansLivres(){ return total()===0 && cart.vbn.q>0 && cart.vba.q===0; } /* numérique seul : rien à livrer */
+  function sansLivres(){ return total()===0 && cart.vbn.q+cart.adu.q>0 && cart.vba.q===0; } /* numérique seul : rien à livrer */
   function zoneEff(){ return sansLivres() ? 'fr' : val('zone'); }
   function maj(){
     var sl0=sansLivres();
@@ -196,11 +202,11 @@
     var z=zoneEff(), surSite=livresSurSite(z), amz=(z==='fr'), devis=(z==='ww'||z==='af'||z==='om2');
     /* Ce qui part vraiment au paiement sur le site */
     var L= surSite ? total() : 0;
-    var n=cart.vbn.q, a=cart.vba.q;
-    var vb=n+a, items=L+vb;
+    var nb=cart.vbn.q, u=cart.adu.q, a=cart.vba.q, n=nb+u; /* n : articles numériques */
+    var pn=nb*PRIX.vbn + u*PRIX.adu, vb=n+a, items=L+vb;
     var sl= surSite ? cart.premium*PRIX.premium+cart.standard*PRIX.standard : 0;
-    var sv= n*PRIX.vbn + a*PRIX.vba;
-    var livL= L>0 ? ((sl+n*PRIX.vbn)>=SEUIL?3.90:5.90) : 0, /* seuil : livres + vision board numérique */ livA= a>0 ? (PORT_AFFICHE[z]||PORT_AFFICHE.ww) : 0, liv=livL+livA; /* livres et affiche : deux colis */
+    var sv= pn + a*PRIX.vba;
+    var livL= L>0 ? ((sl+pn)>=SEUIL?3.90:5.90) : 0, /* seuil : livres + vision board numérique */ livA= a>0 ? (PORT_AFFICHE[z]||PORT_AFFICHE.ww) : 0, liv=livL+livA; /* livres et affiche : deux colis */
 
     /* Livres : panier sur le site seulement pour l'Outre-mer (om1) */
     $('[data-qte-bloc]').hidden = !surSite && !(amz && total()>0);
@@ -210,9 +216,9 @@
     $('.cmd__pod').hidden = !(surSite && L>0) && !(a>0);
 
     /* Vision board */
-    var hasVB = cart.vbn.q>0 || cart.vba.q>0;
+    var hasVB = n>0 || a>0;
     document.querySelectorAll('[data-vb-l]').forEach(function(el){ el.hidden = !(cart[el.getAttribute('data-vb-l')].q>0); });
-    var dn=$('[data-vb-d="vbn"]'); if(dn) dn.textContent='Français + anglais · fille + garçon · téléchargement immédiat';
+    var dn=$('[data-vb-d="vbn"]'); if(dn) dn.textContent='Numérique · français + anglais · fille + garçon · téléchargement immédiat';
     var da=$('[data-vb-d="vba"]'); if(da) da.textContent='Imprimée et livrée · '+LANG[cart.vba.l]+', version '+GENRE[cart.vba.g];
     var vh=$('[data-vb-hint]'), vt='';
     if(a>0 && L>0) vt='Les livres et l’affiche arrivent dans deux colis séparés, à la même adresse.';
@@ -220,7 +226,7 @@
     if(a>0 && z!=='fr') vt=(vt?vt+' ':'')+'Hors France hexagonale, des taxes d’importation (octroi de mer, TVA locale ou droits de douane) peuvent vous être demandées à la livraison.';
     else if(cart.vba.q>0 && total()>0 && amz) vt='';
     vh.textContent=vt; vh.hidden=!vt;
-    $('[data-vb-add]').hidden = hasVB;
+    document.querySelectorAll('[data-vb-add]').forEach(function(e){ e.hidden = cart[e.getAttribute('data-vb-add')].q>0; });
     $('[data-renonce]').hidden = !(n>0);
 
     /* Message de destination (seulement s'il n'y a rien à payer sur le site) */
@@ -236,12 +242,12 @@
     if(surSite){
       if(total()===0 && !hasVB) ht='Ajoutez au moins un livre à votre panier.';
       else if(total()>=MAX) ht='6 exemplaires maximum par commande.';
-      else if(L>0 && (sl+n*PRIX.vbn)<SEUIL) ht='Livraison 5,90 € · elle passe à 3,90 € dès 19 € d’achats. Ajoutez le vision board ou un livre !';
+      else if(L>0 && (sl+pn)<SEUIL) ht='Livraison 5,90 € · elle passe à 3,90 € dès 19 € d’achats. Ajoutez le vision board ou un livre !';
     }
     h.textContent=ht; h.hidden=!ht;
 
     /* Récapitulatif */
-    var lignes=[]; if(L>0) lignes.push(L+(L>1?' livres':' livre')); if(n>0) lignes.push(n+' vision board numérique'); if(a>0) lignes.push(a+(a>1?' affiches':' affiche'));
+    var lignes=[]; if(L>0) lignes.push(L+(L>1?' livres':' livre')); if(nb>0) lignes.push('Mon Vision Board'); if(u>0) lignes.push('La méthode Ankraj'); if(a>0) lignes.push(a+(a>1?' affiches':' affiche'));
     var recap= items>0;
     $('.cmd__recap dl').hidden=!recap && !amz;
     $('[data-l-livres]').textContent= lignes.length?lignes.join(' + '):'Votre commande';
@@ -279,14 +285,14 @@
   var gter=$('#g-ter'); if(gter) gter.addEventListener('input',function(){gter.dataset.touched=1;});
   $('[data-go]').addEventListener('click',function(e){
     e.preventDefault();
-    var go=this, z=zoneEff(), n=cart.vbn.q, a=(z==='fr')?cart.vba.q:0;
+    var go=this, z=zoneEff(), n=cart.vbn.q+cart.adu.q, a=(z==='fr')?cart.vba.q:0;
     if(z==='fr' && n+a===0){ location.href=AMZ; return; }
     if(go.classList.contains('is-off')){ if(n>0 && !$('[data-renonce-cb]').checked){ var r=$('[data-renonce]'); r.classList.add('is-req'); r.scrollIntoView({block:'center',behavior:'smooth'}); } return; }
     if(window.AK && AK.paiementEnLigne){
       if(go.dataset.busy) return; go.dataset.busy=1; var t0=go.textContent; go.textContent='Ouverture du paiement…';
       var sur=livresSurSite(z);
       var corps={zone:z, premium:sur?cart.premium:0, standard:sur?cart.standard:0,
-        vbn:{q:n}, vba:{q:a,l:cart.vba.l,g:cart.vba.g}, renonciation: n>0 && $('[data-renonce-cb]').checked};
+        vbn:{q:cart.vbn.q}, adu:{q:cart.adu.q}, vba:{q:a,l:cart.vba.l,g:cart.vba.g}, renonciation: n>0 && $('[data-renonce-cb]').checked};
       fetch('/.netlify/functions/commande',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps)})
         .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
         .then(function(x){ if(x.ok&&x.j.url){location.href=x.j.url;} else {throw new Error(x.j.erreur||'');} })
@@ -298,11 +304,12 @@
   /* Chargement : panier enregistré, puis éventuels paramètres d'adresse (?premium=…&standard=…) */
   var st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){}
   ['vbn'].forEach(function(t){ /* affiche retirée de la vente : seul le numérique est repris */ if(st[t]&&st[t].q>0){ cart[t]={q:Math.min(t==='vbn'?MAXVBN:MAXVB,+st[t].q||0),l:st[t].l==='en'?'en':'fr',g:st[t].g==='garcon'?'garcon':'fille'}; } });
+  if(st.adu&&+st.adu.q>0) cart.adu.q=1;
   cart.premium=Math.max(0,+st.premium||0); cart.standard=Math.max(0,+st.standard||0);
   var qp=new URLSearchParams(location.search);
   var ip=+(qp.get('premium')||0), is=+(qp.get('standard')||0);
   if(ip>0||is>0){ cart.premium=Math.max(0,ip); cart.standard=Math.max(0,is); }
-  else if(!st.premium && !st.standard && !(cart.vbn.q||cart.vba.q)) { cart.premium=1; }
+  else if(!st.premium && !st.standard && !(cart.vbn.q||cart.vba.q||cart.adu.q)) { cart.premium=1; }
   if(total()>MAX) cart.standard=Math.max(0,MAX-cart.premium);
   function zoneProbable(){ /* même règle que akZoneProbable dans site.js (fuseau horaire de l'appareil) */
     var tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
@@ -327,7 +334,7 @@
 <footer class="ft">
   <div class="ft__in">
     <div><a class="brand" href="./" aria-label="Ankraj La Maison, accueil"><img src="img/logo-clair.png" alt="Ankraj La Maison" width="480" height="276"></a><p class="ft__tag">Un livre, c’est un petit ancrage pour la vie.</p></div>
-    <div><h4>Nos produits</h4><ul><li><a href="je-grandis.html">Je Grandis · premium</a></li><li><a href="je-grandis.html#standard">Je Grandis · standard</a></li><li><a href="vision-board.html">Mon Vision Board</a></li><li><a href="./#akh-next">Le prochain livre</a></li></ul></div>
+    <div><h4>Nos produits</h4><ul><li><a href="je-grandis.html">Je Grandis · premium</a></li><li><a href="je-grandis.html#standard">Je Grandis · standard</a></li><li><a href="vision-board.html">Mon Vision Board · enfant</a></li><li><a href="methode-ankraj.html">La méthode Ankraj · adulte</a></li><li><a href="./#akh-next">Le prochain livre</a></li></ul></div>
     <div><h4>Aide</h4><ul><li><a href="je-grandis.html#faq">Questions fréquentes</a></li><li><a href="fichiers.html">Retrouver mes fichiers</a></li><li><a href="contact.html">Nous écrire</a></li><li><a href="#" data-email></a></li><li><a href="#" data-ig target="_blank" rel="noopener">Instagram</a></li></ul></div>
     <div><h4>Informations</h4><ul><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="livraison.html">Livraison</a></li><li><a href="cgv.html">Conditions de vente</a></li><li><a href="confidentialite.html">Confidentialité</a></li></ul></div>
   </div>

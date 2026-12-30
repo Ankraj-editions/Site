@@ -3,7 +3,7 @@
 // (Le 17/12/2026, le premium affiché 22,90 € était facturé 24,90 € via un ancien prix Stripe.)
 const fs = require("fs"), path = require("path");
 const SITE = path.resolve(__dirname, "..");
-const { PRIX, VB } = require(SITE + "/netlify/functions/_regles.js");
+const { PRIX, VB, ADULTE } = require(SITE + "/netlify/functions/_regles.js");
 const lire = (f) => fs.readFileSync(path.join(SITE, f), "utf8");
 const eur = (c) => (c / 100).toFixed(2).replace(".", ",") + " €";
 let ko = 0;
@@ -19,6 +19,11 @@ ok(m && Math.round(m[1] * 100) === PRIX.premium && Math.round(m[2] * 100) === PR
 
 const vb = lire("vision-board.html");
 ok(vb.includes(eur(VB.prix.numerique)) && vb.includes('"price":"' + (VB.prix.numerique / 100).toFixed(2) + '"'), "page vision board : " + eur(VB.prix.numerique) + " affiché et dans les données Google");
+
+const ma = lire("methode-ankraj.html"), pa = eur(ADULTE.prix);
+ok(ma.includes(pa) && ma.includes('"price":"' + (ADULTE.prix / 100).toFixed(2) + '"'), "page La méthode Ankraj : " + pa + " affiché et dans les données Google");
+ok(new RegExp("adu:" + (ADULTE.prix / 100).toFixed(2)).test(cmd) && cmd.includes(pa), "panier : La méthode Ankraj à " + pa);
+ok(lire("produits.html").includes(pa) && lire("index.html").replace(/&nbsp;/g, " ").includes(pa), "accueil et Nos produits : La méthode Ankraj à " + pa);
 
 // Le paiement ne doit plus utiliser de prix enregistré dans Stripe (source d'écart) : tout passe par PRIX/VB.
 const fn = lire("netlify/functions/commande.js");

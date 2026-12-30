@@ -52,7 +52,7 @@ exports.handler = async (event) => {
     adresse: [a.line1, a.line2, a.postal_code + " " + a.city, a.state, a.country].filter(Boolean).join(", "),
   };
 
-  const vbn = Number(m.vbn || 0), vba = Number(m.vba || 0);
+  const vbn = Number(m.vbn || 0), vba = Number(m.vba || 0), adu = Number(m.adu || 0);
   // Livres de la commande : détail premium/standard, ou ancienne forme (papier + quantité). Vision board seul : 0.
   const livres = (premium + standard) || (m.papier ? Number(m.quantite || 1) : 0);
   const statuts = [], suivi = { numero };
@@ -67,17 +67,17 @@ exports.handler = async (event) => {
     try { const g = await gelato(resume, adr, c, m, vba); statuts.push("Gelato : affiche vision board créée (n° " + g.id + ")"); suivi.gelato = g.id; if (!suivi.suivi_statut) suivi.suivi_statut = "gelato"; }
     catch (e) { statuts.push("⚠️ Gelato : échec, affiche à commander à la main (" + e.message + ")"); suivi.suivi_statut = "gelato_echec"; console.error(e); }
   }
-  if (vbn > 0) {
+  if (vbn + adu > 0) {
     let mail = "";
     // E-mail facultatif : sans Brevo, le client garde son n° de commande pour retrouver ses fichiers (fichiers.html).
     if (!process.env.BREVO_API_KEY) mail = "pas d'e-mail (Brevo non activé) : le client retrouve ses fichiers avec son n° de commande";
-    else try { await mailFichiers(resume, s.id, vba > 0); mail = "e-mail avec le lien envoyé"; }
+    else try { await mailFichiers(resume, s.id, vba > 0, vbn > 0, adu > 0); mail = "e-mail avec le lien envoyé"; }
     catch (e) { mail = "⚠️ e-mail non envoyé (" + e.message + ") : le client garde la page de confirmation"; console.error(e); }
-    statuts.push("Vision board numérique (toutes les versions) : page de téléchargement + " + mail);
+    statuts.push([vbn ? "Vision board numérique (toutes les versions)" : "", adu ? "La méthode Ankraj (vision board adulte)" : ""].filter(Boolean).join(" + ") + " : page de téléchargement + " + mail);
     if (!suivi.suivi_statut) suivi.suivi_statut = "livree";
   }
   const statut = statuts.join(" · ");
-  resume.vision_board = [vbn ? vbn + " numérique (toutes les versions)" : "", vba ? vba + " affiche (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + ");
+  resume.vision_board = [vbn ? vbn + " numérique (toutes les versions)" : "", adu ? adu + " méthode Ankraj (adulte)" : "", vba ? vba + " affiche (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + ");
   if (pi) { try { await noterSuivi(pi, suivi); } catch (e) { console.error("Suivi Stripe", e.message); } }
   await noter({ ...resume, statut });
   return { statusCode: 200, body: "ok" };
@@ -165,18 +165,21 @@ async function gelato(resume, adr, c, m, quantite) {
 }
 
 // E-mail au client : le lien vers ses fichiers (la page de confirmation, qui vérifie le paiement à chaque visite).
-async function mailFichiers(resume, sessionId, affiche) {
+async function mailFichiers(resume, sessionId, affiche, enfant = true, adulte = false) {
   if (!process.env.BREVO_API_KEY) throw new Error("BREVO_API_KEY manquante");
   if (!resume.email) throw new Error("e-mail du client absent");
   const site = process.env.SITE_URL || "https://ankrajlamaison.com";
   const lien = site + "/merci.html?commande=" + encodeURIComponent(sessionId);
   const prenom = String(resume.nom || "").trim().split(/\s+/)[0] || "";
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const quoi = [enfant ? "les planches A3 et A4 de « Mon Vision Board », en français et en anglais, en version fille et garçon, l’exemple rempli et le mode d’emploi" : "",
+    adulte ? "le guide « La méthode Ankraj » et sa feuille A3 à remplir" : ""].filter(Boolean).join(", ainsi que ");
+  const titre = enfant && adulte ? "Vos fichiers sont prêts" : enfant ? "Votre vision board est prêt" : "La méthode Ankraj est à vous";
   const html = `<!doctype html><html><body style="margin:0;background:#f2e8d5;font-family:Helvetica,Arial,sans-serif;color:#3b2a20">
 <div style="max-width:520px;margin:0 auto;padding:40px 24px">
 <p style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#8a5230;margin:0 0 18px">Ankraj La Maison</p>
-<h1 style="font-size:30px;line-height:1.1;margin:0 0 18px;color:#2a1d16">Votre vision board est prêt${prenom ? ", " + esc(prenom) : ""}.</h1>
-<p style="font-size:16px;line-height:1.6;margin:0 0 24px">Merci pour votre commande ${esc(resume.numero)}. Vos fichiers vous attendent : les planches A3 et A4, en français et en anglais, en version fille et garçon, l’exemple rempli et le mode d’emploi.</p>
+<h1 style="font-size:30px;line-height:1.1;margin:0 0 18px;color:#2a1d16">${titre}${prenom ? ", " + esc(prenom) : ""}.</h1>
+<p style="font-size:16px;line-height:1.6;margin:0 0 24px">Merci pour votre commande ${esc(resume.numero)}. Vos fichiers vous attendent : ${quoi}.</p>
 <p style="margin:0 0 28px"><a href="${lien}" style="display:inline-block;background:#f4b63c;color:#2a1d16;text-decoration:none;font-weight:bold;padding:15px 26px;border-radius:99px">Télécharger mes fichiers</a></p>
 ${affiche ? '<p style="font-size:15px;line-height:1.6;margin:0 0 20px">Votre affiche A3 part à l’impression : elle vous sera expédiée avec un numéro de suivi.</p>' : ""}
 <p style="font-size:14px;line-height:1.6;color:#6e5a4a;margin:0 0 6px">Gardez cet e-mail. Vous pouvez aussi retrouver vos fichiers sur ${site}/fichiers.html avec votre adresse e-mail et votre numéro de commande ${esc(resume.numero)}.</p>
@@ -189,9 +192,9 @@ ${affiche ? '<p style="font-size:15px;line-height:1.6;margin:0 0 20px">Votre aff
     body: JSON.stringify({
       sender: { name: "Ankraj La Maison", email: exp }, replyTo: { email: exp },
       to: [{ email: resume.email, name: resume.nom || undefined }],
-      subject: "Votre vision board Ankraj est prêt",
+      subject: enfant && !adulte ? "Votre vision board Ankraj est prêt" : titre,
       htmlContent: html,
-      textContent: "Votre vision board est prêt. Téléchargez vos fichiers ici : " + lien + "\nGardez cet e-mail. Vous pouvez aussi retrouver vos fichiers sur " + site + "/fichiers.html avec votre adresse e-mail et votre numéro de commande " + resume.numero + ".",
+      textContent: titre + ". Téléchargez vos fichiers ici : " + lien + "\nGardez cet e-mail. Vous pouvez aussi retrouver vos fichiers sur " + site + "/fichiers.html avec votre adresse e-mail et votre numéro de commande " + resume.numero + ".",
     }),
   });
   if (!r.ok) throw new Error("Brevo " + r.status);

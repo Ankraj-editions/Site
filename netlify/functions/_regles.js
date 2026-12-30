@@ -65,6 +65,8 @@ function zoneAffiche(zone) {
   if (zone === "ww") return { nom: VB.nomAfficheWW, pays: VB.paysAfficheWW };
   const z = ZONES[zone]; return z ? { nom: z.nom, pays: z.pays } : null;
 }
+// « La méthode Ankraj » (vision board adulte, choix d'Andy, 30/12/2026 : 6,90 €) : guide PDF + feuille A3, numérique seulement.
+const ADULTE = { prix: 690, nom: "« La méthode Ankraj » — vision board adulte, guide + feuille A3 à imprimer (PDF)" };
 const vbLigne = (o) => ({ q: Number((o && o.q) || 0), l: o && o.l, g: o && o.g });
 function validerVB(o, nom, avecChoix) {
   const x = vbLigne(o);
@@ -75,11 +77,11 @@ function validerVB(o, nom, avecChoix) {
   return null;
 }
 
-// Valide un panier { zone, premium, standard, vbn, vba, renonciation }.
+// Valide un panier { zone, premium, standard, vbn, vba, adu, renonciation }.
 //  premium / standard : nombres d'exemplaires de chaque édition (Outre-mer ; la France passe par Amazon)
 //  vbn : vision board numérique, { q } (toutes les versions incluses)
 //  vba : affiche imprimée, { q, l: "fr"|"en", g: "fille"|"garcon" }
-function valider({ zone, premium, standard, vbn, vba, renonciation }) {
+function valider({ zone, premium, standard, vbn, vba, adu, renonciation }) {
   premium = Number(premium) || 0;
   standard = Number(standard) || 0;
   if (!Number.isInteger(premium) || !Number.isInteger(standard) || premium < 0 || standard < 0) return "Panier invalide.";
@@ -87,14 +89,16 @@ function valider({ zone, premium, standard, vbn, vba, renonciation }) {
   const e = validerVB(vbn, "vision board numérique", false) || validerVB(vba, "affiche", true);
   if (e) return e;
   const n = vbLigne(vbn).q, a = vbLigne(vba).q;
-  if (livres + n + a < 1) return "Votre panier est vide.";
+  const u = Number((adu && adu.q) || 0);
+  if (!Number.isInteger(u) || u < 0 || u > 1) return "La méthode Ankraj se commande en un seul exemplaire.";
+  if (livres + n + a + u < 1) return "Votre panier est vide.";
   if (livres > MAX_TOTAL) return "6 exemplaires au maximum par commande.";
   if (livres > 0 && !ZONES[zone]) return "Destination non prise en charge.";
   if (a > 0 && !VB.afficheEnVente) return "L’affiche imprimée n’est pas disponible pour le moment. Choisissez la version numérique.";
   if (a > 0 && !VB.zonesAffiche.includes(zone)) return "Choisissez une destination pour l’affiche.";
   // Livres + affiche : même adresse, deux colis (les livres en Outre-mer seulement, la France passe par Amazon).
   if (a > 0 && livres > 0 && zone !== "om1") return "Les livres et l’affiche ne peuvent pas être livrés ensemble vers cette destination.";
-  if (n > 0 && renonciation !== true) return "Cochez la case pour recevoir votre vision board numérique tout de suite.";
+  if (n + u > 0 && renonciation !== true) return "Cochez la case pour recevoir vos fichiers numériques tout de suite.";
   return null;
 }
-module.exports = { ZONES, IMPRIMEUR, PRIX, MAX_TOTAL, SEUIL_PORT, VB, vbLigne, zoneAffiche, valider, fraisLivraison, livraisonPanier, OFFRE };
+module.exports = { ZONES, IMPRIMEUR, PRIX, MAX_TOTAL, SEUIL_PORT, VB, ADULTE, vbLigne, zoneAffiche, valider, fraisLivraison, livraisonPanier, OFFRE };

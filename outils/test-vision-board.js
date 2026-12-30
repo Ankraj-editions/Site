@@ -172,6 +172,23 @@ fake.listen(4568, async () => {
   r = await cherche({ email: "pas-un-mail", numero: "AK-1" });
   ok(r.statusCode === 400, "Retrouver : saisie invalide → message clair");
 
+  // 4 bis. « La méthode Ankraj » (vision board adulte)
+  ok(/Cochez la case/.test(valider({ adu: { q: 1 } })) && /un seul exemplaire/.test(valider({ adu: { q: 2 }, renonciation: true })) && valider({ adu: { q: 1 }, renonciation: true }) === null, "adulte : case obligatoire, un seul exemplaire");
+  r = await post({ adu: { q: 1 }, renonciation: true }); p = STRIPE_CREES.at(-1);
+  ok(r.statusCode === 200 && p.get("line_items[0][price_data][unit_amount]") === "690" && /adulte/.test(p.get("line_items[0][price_data][product_data][name]")) && !p.has("line_items[1][quantity]") && !p.has("shipping_options[0][shipping_rate_data][type]"), "adulte : 6,90 € facturés, sans livraison");
+  ok(p.get("metadata[adu]") === "1" && /^oui /.test(p.get("metadata[renonciation]")), "adulte : achat et renonciation enregistrés");
+  r = await post({ adu: { q: 1 }, vbn: { q: 1 }, renonciation: true }); p = STRIPE_CREES.at(-1);
+  ok(p.get("line_items[0][price_data][unit_amount]") === "590" && p.get("line_items[1][price_data][unit_amount]") === "690", "enfant + adulte : 5,90 € + 6,90 €");
+  const ad = mk("ADUxxxxxxx12", { adu: "1", vbn: "0", vba: "0", premium: "0", standard: "0", numero: "AK-261230-ADULT" });
+  const nm = MAILS.length; r = await avis(ad);
+  ok(PI[ad.payment_intent].metadata.suivi_statut === "livree" && MAILS.length === nm + 1 && /méthode Ankraj/.test(MAILS.at(-1).subject) && !/fille et garçon/.test(MAILS.at(-1).htmlContent), "adulte : commande livrée, e-mail adapté");
+  j = JSON.parse((await get(dl, { commande: ad.id })).body);
+  ok(j.vb === false && j.adulte.length === 2 && !j.fichiers, "adulte : 2 fichiers, pas ceux de l'enfant");
+  for (const f of ["adulte-guide", "adulte-fiche"]) { r = await get(dl, { commande: ad.id, f });
+    ok(r.statusCode === 200 && Buffer.from(r.body, "base64").slice(0, 4).toString() === "%PDF" && r.body.length < 5.8e6, "adulte : " + f + " téléchargé (sous la limite de 6 Mo de Netlify)"); }
+  ok((await get(dl, { commande: ad.id, f: "a3-fr-fille" })).statusCode === 403 && (await get(dl, { commande: num.id, f: "adulte-guide" })).statusCode === 403, "chaque achat n'ouvre que ses propres fichiers");
+  process.env.BONUS_CODE = "TEST"; ok((await get(F("bonus"), { code: "test", f: "adulte-guide" })).statusCode === 403 && (await get(F("bonus"), { code: "test", f: "a3-fr-fille" })).statusCode === 200, "le code bonus du livre n'ouvre pas le guide adulte");
+
   // 5. Liens signés pour Gelato
   const u = new URL(lienSigne("a3-fr-fille")), qs = Object.fromEntries(u.searchParams);
   r = await get(fichier, qs);

@@ -8,5 +8,6 @@ exports.handler = async (event) => {
   const q = event.queryStringParameters || {};
   const attendu = norm(process.env.BONUS_CODE);
   if (!attendu || norm(q.code) !== attendu) return json(403, { ok: false });
+  if (/^adulte/.test(q.f || "")) return json(403, { ok: false }); // vision board adulte : vendu à part
   return q.f ? envoyer(q.f) : json(200, { ok: true });
 };

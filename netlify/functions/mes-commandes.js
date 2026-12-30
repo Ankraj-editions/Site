@@ -79,14 +79,14 @@ function versCommande(s) {
     pi: p.id, session: s.id, numero: pm.numero || m.numero || "", creee: s.created,
     date: new Date(s.created * 1000).toISOString(),
     papier: m.papier, imprimeur: m.imprimeur, zone: m.zone,
-    quantite: Number(m.premium || 0) + Number(m.standard || 0) || Number(m.quantite || 0) || Number(m.vbn || 0) + Number(m.vba || 0),
+    quantite: Number(m.premium || 0) + Number(m.standard || 0) || Number(m.quantite || 0) || Number(m.vbn || 0) + Number(m.vba || 0) + Number(m.adu || 0),
     montant: (s.amount_total || 0) / 100,
     nom: adr.name || c.name || "", email: c.email || "", telephone: c.phone || "",
     adresse: [a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(" "), a.state, a.country].filter(Boolean).join(", "),
     statut: pm.suivi_statut || (m.papier === "creme" ? "lulu" : "a_commander"),
     luluJob: pm.lulu_job || "", luluStatut: pm.lulu_statut || "", gelato: pm.gelato || "",
     premium: Number(m.premium || 0), standard: Number(m.standard || 0),
-    visionBoard: [Number(m.vbn) ? m.vbn + " numérique (toutes les versions)" : "", Number(m.vba) ? m.vba + " affiche A3 (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + "),
+    visionBoard: [Number(m.vbn) ? m.vbn + " numérique (toutes les versions)" : "", Number(m.adu) ? m.adu + " méthode Ankraj (adulte)" : "", Number(m.vba) ? m.vba + " affiche A3 (" + m.vba_l + ", " + m.vba_g + ")" : ""].filter(Boolean).join(" + "),
     suivi: pm.suivi || "", lienSuivi: pm.lien_suivi || "", transporteur: pm.transporteur || "", note: pm.note || "",
   };
 }

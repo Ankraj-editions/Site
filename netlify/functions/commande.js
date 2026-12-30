@@ -4,7 +4,7 @@
 // Variables d'environnement Netlify (jamais dans le code) :
 //   STRIPE_SECRET_KEY, SITE_URL (STRIPE_PRICE_BLANC n’est plus utilisé : le premium est facturé au prix du site)
 // Le standard et le vision board sont facturés en price_data (pas besoin de Price Stripe dédié).
-const { ZONES, PRIX, VB, vbLigne, zoneAffiche, valider, livraisonPanier } = require("./_regles");
+const { ZONES, PRIX, VB, ADULTE, vbLigne, zoneAffiche, valider, livraisonPanier } = require("./_regles");
 const { nouveauNumero } = require("./_suivi");
 
 exports.handler = async (event) => {
@@ -14,7 +14,7 @@ exports.handler = async (event) => {
   const err = valider(d);
   if (err) return rep(400, { erreur: err });
   const premium = Number(d.premium) || 0, standard = Number(d.standard) || 0, livres = premium + standard;
-  const vbn = vbLigne(d.vbn), vba = vbLigne(d.vba);
+  const vbn = vbLigne(d.vbn), vba = vbLigne(d.vba), adu = Number((d.adu && d.adu.q) || 0);
   const site = process.env.SITE_URL || "https://ankrajlamaison.com";
 
   const p = new URLSearchParams();
@@ -34,6 +34,7 @@ exports.handler = async (event) => {
   if (standard > 0) ligne("« Je Grandis » — édition standard", PRIX.standard, standard);
   const detailVB = (o) => VB.langues[o.l] + ", version " + VB.genres[o.g];
   if (vbn.q > 0) ligne("« Mon Vision Board » — numérique à imprimer (français + anglais, fille + garçon)", VB.prix.numerique, vbn.q);
+  if (adu > 0) ligne(ADULTE.nom, ADULTE.prix, adu);
   if (vba.q > 0) ligne("« Mon Vision Board » — affiche A3 imprimée (" + detailVB(vba) + ")", VB.prix.affiche, vba.q);
 
   // Livraison : livres (Outre-mer) et/ou affiche, à la même adresse mais en deux colis.
@@ -44,7 +45,7 @@ exports.handler = async (event) => {
   if (livres > 0) {
     const z = ZONES[d.zone];
     // Seuil de 19 € : livres + vision board numérique (choix d'Andy, 17/12/2026).
-    livraison = livraisonPanier(d.zone, premium * PRIX.premium + standard * PRIX.standard + vbn.q * VB.prix.numerique);
+    livraison = livraisonPanier(d.zone, premium * PRIX.premium + standard * PRIX.standard + vbn.q * VB.prix.numerique + adu * ADULTE.prix);
     nomLiv = "Livraison suivie des livres · " + z.nom; pays = z.pays; delai = z.delai.blanc;
     if (portAff) ligne("Livraison de l’affiche (colis séparé) · " + z.nom, portAff, 1);
   } else if (vba.q > 0) {
@@ -64,16 +65,16 @@ exports.handler = async (event) => {
     p.set("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]", String(delai[1]));
     p.set("phone_number_collection[enabled]", "true"); // le transporteur demande un téléphone
   }
-  const sous = premium * PRIX.premium + standard * PRIX.standard + vbn.q * VB.prix.numerique + vba.q * VB.prix.affiche;
+  const sous = premium * PRIX.premium + standard * PRIX.standard + vbn.q * VB.prix.numerique + adu * ADULTE.prix + vba.q * VB.prix.affiche;
   // Klarna (paiement en plusieurs fois) : à partir de 30 € de commande, livraison comprise.
   if (sous + livraison + (livres > 0 ? portAff : 0) < 3000) p.set("excluded_payment_method_types[0]", "klarna");
 
   const meta = {
     zone: d.zone || "", premium: String(premium), standard: String(standard), imprimeur: livres ? "thebookedition" : "",
-    vbn: String(vbn.q),
+    vbn: String(vbn.q), adu: String(adu),
     vba: String(vba.q), vba_l: vba.q ? vba.l : "", vba_g: vba.q ? vba.g : "",
     // Contenu numérique : l'acheteur a demandé l'accès immédiat et renoncé à son droit de rétractation (art. L221-28 13° du Code de la consommation).
-    renonciation: vbn.q ? "oui " + new Date().toISOString() : "",
+    renonciation: vbn.q + adu > 0 ? "oui " + new Date().toISOString() : "",
   };
   for (const [k, v] of Object.entries(meta)) {
     p.set(`metadata[${k}]`, v);

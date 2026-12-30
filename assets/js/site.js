@@ -710,7 +710,7 @@ window.akZoneProbable = function () {
   function lire() { try { return JSON.parse(localStorage.getItem("akPanier") || "{}") || {}; } catch (e) { return {}; } }
   function nombre() {
     var p = lire(), vb = function (o) { return (o && +o.q) || 0; };
-    return (+p.premium || 0) + (+p.standard || 0) + vb(p.vbn) + vb(p.vba);
+    return (+p.premium || 0) + (+p.standard || 0) + vb(p.vbn) + vb(p.vba) + vb(p.adu);
   }
   window.akMajPanier = function () {
     var n = nombre();

@@ -706,3 +706,28 @@
 .vb-card__go { font-size: 2.4rem; color: var(--soleil); }
 @media (hover: hover) and (pointer: fine) { .vb-card:hover { transform: translateY(-2px); box-shadow: 0 24px 40px -24px rgba(42, 29, 22, 1); } }
 .vb-inclus { font-size: 1.45rem; color: var(--encre); background: var(--papier); border-radius: 1.4rem; padding: 1.2rem 1.6rem; margin: -0.8rem 0 2rem; }
+
+/* La méthode Ankraj (methode-ankraj.html) */
+.ma-gal { display: block; }
+.ma-vis img { display: block; width: 100%; height: auto; border-radius: 2.4rem; }
+.ma-prix { display: flex; align-items: center; gap: 2rem; margin: 0 0 2.4rem; }
+.ma-prix b { font-family: var(--hf); font-weight: 900; font-size: 4.8rem; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+.ma-prix span { font-size: 1.5rem; line-height: 1.4; color: var(--encre-douce); }
+.ma-ext { padding: 10rem 0; overflow: hidden; }
+.ma-ext h2, .ma-ex h2 { font-size: clamp(4rem, 5.6vw, 6.8rem); margin: 0 0 2rem; }
+.ma-lead { font-size: 1.8rem; max-width: 52ch; color: var(--encre-douce); margin: 0; }
+.ma-rail { display: flex; gap: 2rem; overflow-x: auto; scroll-snap-type: x proximity; padding: 5rem max(2.4rem, calc((100vw - 118rem) / 2)) 3rem; }
+.ma-rail img { flex: 0 0 auto; width: min(68vw, 32rem); height: auto; border-radius: 0.6rem; scroll-snap-align: center; box-shadow: 0 24px 44px -26px rgba(59, 42, 32, 0.6); }
+.ma-ex { background: #edb24a; color: var(--chocolat); padding: 10rem 0; }
+.ma-ex__in { display: grid; grid-template-columns: 1fr 1fr; gap: 7rem; align-items: center; }
+.ma-ex img { width: 100%; height: auto; border-radius: 0.6rem; box-shadow: 0 40px 80px -40px rgba(60, 30, 0, 0.7); }
+.ma-ex p { font-size: 1.8rem; max-width: 42ch; }
+.ma-ex .kicker { font-size: 1.3rem; color: var(--chocolat); }
+.ma-ex .ma-note { font-size: 1.45rem; margin-bottom: 3rem; }
+@media (max-width: 860px) {
+  .ma-ext, .ma-ex { padding: 7rem 0; }
+  .ma-ex__in { grid-template-columns: 1fr; gap: 4rem; }
+}
+.ma-ex .btn { background: var(--chocolat); color: var(--fond); }
+.ma-ex .kicker:before { background: var(--chocolat); }
+.ma-met .val q { quotes: none; font-style: normal; font-size: 3rem; }
