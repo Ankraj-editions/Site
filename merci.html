@@ -76,6 +76,7 @@
    <a class="btn btn--ghost" data-dla-a3 href="#">En A3, 1 feuille</a><p class="dla__n">Pour une boutique ou une imprimante A3. Pour une petite affiche, imprimez ce fichier en A4 avec « ajuster à la page ».</p></div></li>
   <li><img src="img/adulte/dl-images.webp" alt="" width="360" height="509" loading="lazy"><div><h3>Les images à découper</h3><p>27 images pour démarrer, en plus de vos photos.</p><a class="btn btn--terre" data-dla-f="adulte-images" href="#">Télécharger les images</a></div></li>
  </ol>
+ <div class="dla__tout"><h3>Vous préférez tout prendre ?</h3><p>Le guide, les affiches et les images dans un seul dossier (ZIP, 19 Mo).</p><button class="btn btn--terre" type="button" data-dla-tout>Tout télécharger</button><p class="dla__n" data-dla-etat role="status"></p></div>
  <p class="dl__note">Pour retélécharger plus tard : <a href="fichiers.html">Retrouver mes fichiers</a>, avec votre adresse e-mail et votre numéro de commande.</p>
 </div>
 <p class="dl__wait" data-dl-wait hidden>Le paiement est en cours de validation… vos fichiers apparaîtront ici dans un instant.</p>
@@ -87,6 +88,17 @@
   else { try{ localStorage.removeItem('akPanier'); }catch(e){} }
   var api='/.netlify/functions/telechargement?commande='+encodeURIComponent(id), essais=0;
   function q(s){return document.querySelector(s);}
+  /* Un ZIP simple (sans compression : les PDF le sont déjà), fabriqué dans le navigateur du client. */
+  function zip(fs){
+    var T=[],c,n,k; for(n=0;n<256;n++){ c=n; for(k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; T[n]=c>>>0; }
+    var parts=[], fin=[], pos=0, d=new Date(), h=(d.getHours()<<11)|(d.getMinutes()<<5), j=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+    function bloc(l){ var u=new Uint8Array(l.reduce(function(s,x){return s+x[0];},0)), v=new DataView(u.buffer), p=0; l.forEach(function(x){ if(x[0]===2) v.setUint16(p,x[1],true); else v.setUint32(p,x[1],true); p+=x[0]; }); return u; }
+    fs.forEach(function(f){
+      var nom=new TextEncoder().encode(f.n), r=0xFFFFFFFF, i; for(i=0;i<f.b.length;i++) r=T[(r^f.b[i])&255]^(r>>>8); r=(r^0xFFFFFFFF)>>>0;
+      var com=[[2,20],[2,0x800],[2,0],[2,h],[2,j],[4,r],[4,f.b.length],[4,f.b.length],[2,nom.length],[2,0]], t=bloc([[4,0x04034b50]].concat(com));
+      parts.push(t,nom,f.b); fin.push(bloc([[4,0x02014b50],[2,20]].concat(com,[[2,0],[2,0],[2,0],[4,0],[4,pos]])),nom); pos+=t.length+nom.length+f.b.length; });
+    var t=fin.reduce(function(s,x){return s+x.length;},0);
+    return new Blob(parts.concat(fin,[bloc([[4,0x06054b50],[2,0],[2,0],[2,fs.length],[2,fs.length],[4,t],[4,pos],[2,0]])]),{type:'application/zip'}); }
   function charger(){
     fetch(api).then(function(r){return r.json();}).then(function(j){
       if(!j.ok) return;
@@ -113,6 +125,19 @@
           document.querySelectorAll('[data-dla-v]').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-dla-v')===v); }); };
         document.querySelectorAll('[data-dla-v]').forEach(function(x){ x.addEventListener('click',function(){ affiche(x.getAttribute('data-dla-v')); }); });
         affiche('couleur');
+        var tout=q('[data-dla-tout]'), etat=q('[data-dla-etat]');
+        tout.onclick=function(){
+          tout.disabled=true; var fs=[], k=0;
+          (function suite(){
+            if(k>=ad.length){
+              var a=document.createElement('a'); a.href=URL.createObjectURL(zip(fs)); a.download='Ankraj_La_methode_Ankraj.zip'; document.body.appendChild(a); a.click(); a.remove();
+              setTimeout(function(){ URL.revokeObjectURL(a.href); },60000);
+              tout.disabled=false; tout.textContent='Tout télécharger'; etat.textContent='C’est prêt. Le dossier est dans vos téléchargements : ouvrez-le pour voir vos fichiers.'; return; }
+            tout.textContent='Préparation… '+(k+1)+' sur '+ad.length;
+            fetch(lien(ad[k].f)).then(function(r){ if(!r.ok) throw 0; var n=/filename="?([^";]+)/.exec(r.headers.get('Content-Disposition')||''); return r.arrayBuffer().then(function(b){ fs.push({n:n?n[1]:ad[k].f+'.pdf',b:new Uint8Array(b)}); k++; suite(); }); })
+              .catch(function(){ tout.disabled=false; tout.textContent='Réessayer'; etat.textContent='La connexion a coupé. Réessayez, ou prenez les fichiers un par un ci-dessus.'; });
+          })();
+        };
         q('[data-dla]').hidden=false;
         if(t) t.textContent='Votre reçu arrive par e-mail. Vos fichiers sont prêts : téléchargez-les ci-dessous.';
         if(!j.vb) return;

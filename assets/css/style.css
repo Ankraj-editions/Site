@@ -2124,3 +2124,8 @@ html.cart-on {
 .dla .dl__seg { justify-content: flex-start; flex-wrap: wrap; margin-bottom: 1.6rem; }
 @media (max-width: 520px) { .dla { padding: 2.4rem 1.6rem; } .dla__l li { grid-template-columns: 7.2rem 1fr; gap: 1.4rem; } .dla .dl__seg { gap: .6rem; flex-wrap: nowrap; } .dla .dl__seg button { flex: 1; padding: .9rem .4rem; font-size: 1.3rem; white-space: nowrap; } .dla__l .btn { padding-left: 1rem; padding-right: 1rem; font-size: 1.4rem; } }
 @media (min-width: 640px) { .dla__l li { grid-template-columns: 14rem 1fr; gap: 2.8rem; } }
+.dla__tout { padding: 2.4rem 0 .6rem; border-top: 1px solid rgba(59, 42, 32, .16); }
+.dla__tout h3 { font-family: var(--hf); font-size: 2.1rem; line-height: 1.1; margin: 0 0 .8rem; }
+.dla__tout p { font-size: 1.5rem; line-height: 1.5; margin: 0 0 1.4rem; color: var(--encre-douce); }
+.dla__tout .btn { width: 100%; justify-content: center; }
+.dla__tout .dla__n { font-size: 1.35rem; margin: 1rem 0 0; }
