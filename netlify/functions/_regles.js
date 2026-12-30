@@ -66,7 +66,7 @@ function zoneAffiche(zone) {
   const z = ZONES[zone]; return z ? { nom: z.nom, pays: z.pays } : null;
 }
 // « La méthode Ankraj » (vision board adulte, choix d'Andy, 30/12/2026 : 6,90 €) : guide PDF + feuille A3, numérique seulement.
-const ADULTE = { prix: 690, nom: "« La méthode Ankraj » — vision board adulte, guide + feuille A3 à imprimer (PDF)" };
+const ADULTE = { prix: 690, nom: "« La méthode Ankraj » — vision board adulte, guide + affiche A3 à compléter (PDF à imprimer)" };
 const vbLigne = (o) => ({ q: Number((o && o.q) || 0), l: o && o.l, g: o && o.g });
 function validerVB(o, nom, avecChoix) {
   const x = vbLigne(o);

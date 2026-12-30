@@ -747,18 +747,18 @@ article.ma-pas { display: block; min-height: 135vh; min-height: 135svh; }
 .ma-barre { display: none; }
 @media (max-width: 860px) {
   .ma-scene { display: block; }
-  .ma-cam { z-index: 2; height: 54vh; height: 54svh; box-shadow: 0 18px 30px -22px rgba(42,29,22,.7); }
+  .ma-cam { z-index: 2; height: 38vh; height: 38svh; box-shadow: 0 18px 30px -22px rgba(42,29,22,.7); }
   .ma-col { padding: 0 2.4rem; }
   .ma-pas { min-height: 74vh; min-height: 74svh; justify-content: flex-start; padding: 3rem 0 4rem; }
-  article.ma-pas { min-height: 100vh; min-height: 100svh; padding: 0; }
-  .ma-pas__in { top: 54vh; top: 54svh; padding: 3rem 0 9rem; }
+  article.ma-pas { min-height: 88vh; min-height: 88svh; padding: 0; }
+  .ma-pas__in { top: 38vh; top: 38svh; padding: 3rem 0 9rem; }
   .ma-pas--0 { min-height: 0; padding-bottom: 14rem; }
   .ma-pas--fin { min-height: 0; padding-bottom: 8rem; }
   .ma-pas h1, .ma-pas h2 { font-size: clamp(4.8rem, 14vw, 6.4rem); margin-bottom: 1.4rem; }
   .ma-pas p { font-size: 1.75rem; }
   .ma-pas .ma-pas__q { font-size: 2.2rem; margin-bottom: 1rem; }
   .ma-main { display: block; min-height: 0; }
-  .ma-main img { position: static; height: auto; aspect-ratio: 4/4.4; object-position: 40% 62%; display: block; }
+  .ma-main img { position: static; height: auto; aspect-ratio: 4/3; object-position: 40% 66%; display: block; }
   .ma-main::after { display: none; }
   .ma-main .wrap { padding-top: 3.2rem; padding-bottom: 7rem; }
   .ma-main__t { margin: 0; }
@@ -771,3 +771,4 @@ article.ma-pas { display: block; min-height: 135vh; min-height: 135svh; }
   .ma-achat .fab, .ma-achat .cmenu { opacity: 0; pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ma-barre, .ma-cam__in.is-anime { transition: none; } }
+@media (max-width: 860px) { .ma-page .fab--contact { display: none; } .ma-prix b { font-size: 4.4rem; } .ma-prix { gap: 1.6rem; } }
