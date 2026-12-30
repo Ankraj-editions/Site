@@ -2129,3 +2129,7 @@ html.cart-on {
 .dla__tout p { font-size: 1.5rem; line-height: 1.5; margin: 0 0 1.4rem; color: var(--encre-douce); }
 .dla__tout .btn { width: 100%; justify-content: center; }
 .dla__tout .dla__n { font-size: 1.35rem; margin: 1rem 0 0; }
+
+/* Petits téléphones : l'adresse e-mail du bas de page ne doit plus élargir la page */
+.ft__in > div { min-width: 0; }
+.ft a { overflow-wrap: anywhere; }
