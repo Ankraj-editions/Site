@@ -711,6 +711,7 @@
 .ma-scene { display: grid; grid-template-columns: 1fr 1fr; background: var(--fond); }
 .ma-cam { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #8a4420; }
 .ma-cam__in { position: absolute; left: 0; top: 0; width: 1600px; height: 2000px; transform-origin: 0 0; will-change: transform; }
+.ma-cam__in.is-anime { transition: transform .95s cubic-bezier(.65,0,.2,1); }
 .ma-cam__in img { position: absolute; left: 0; top: 0; width: 1600px; height: 2000px; max-width: none; }
 .ma-cam__in .ma-cam__f { left: 462.2px; top: 368.9px; width: 676.4px; height: 977.3px; }
 .ma-col { padding: 0 clamp(3rem, 6vw, 10rem); }
@@ -769,4 +770,4 @@ article.ma-pas { display: block; min-height: 135vh; min-height: 135svh; }
   .ma-achat .ma-barre { transform: none; visibility: visible; }
   .ma-achat .fab, .ma-achat .cmenu { opacity: 0; pointer-events: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ma-barre { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ma-barre, .ma-cam__in.is-anime { transition: none; } }

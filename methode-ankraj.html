@@ -75,7 +75,7 @@
    <button class="btn btn--terre ma-cta" type="button" data-ma-add>Ajouter au panier · 6,90 €</button>
    <dl class="spec">
     <div><dt>Pour qui</dt><dd>Adultes, en solo ou à deux</dd></div>
-    <div><dt>Durée</dt><dd>4 × 1 heure au maximum</dd></div>
+    <div><dt>Durée</dt><dd>4 étapes, 1 h au plus par étape</dd></div>
     <div><dt>Format</dt><dd>PDF à imprimer, en français</dd></div>
     <div><dt>À prévoir</dt><dd>Vos photos, un stylo, de la colle</dd></div>
    </dl>
@@ -86,7 +86,7 @@
 
 <section class="ma-main" aria-labelledby="ma-main-t">
  <img src="img/adulte/mains.webp" alt="Des mains choisissent des photos sur une table en bois, à côté d’une feuille et d’un stylo" width="1600" height="2000" loading="lazy">
- <div class="wrap"><div class="ma-main__t"><h2 id="ma-main-t">Vos photos. <br><em>Vos mots.</em></h2><p>Quatre rendez-vous avec vous-même, d’une heure au plus. Vous partez de vingt photos. Il en reste six.</p></div></div>
+ <div class="wrap"><div class="ma-main__t"><h2 id="ma-main-t">Vos photos. <br><em>Vos mots.</em></h2><p>Quatre étapes, une heure au plus pour chacune, à votre rythme. Vous partez de vingt photos. Il en reste six.</p></div></div>
 </section>
 
 <section class="ma-ext" aria-labelledby="ma-ext-t">
@@ -117,26 +117,27 @@
 </main>
 <div class="ma-barre" data-ma-barre aria-hidden="true"><span><b>6,90 €</b> Guide + feuille</span><button class="btn btn--terre" type="button" data-ma-add tabindex="-1">Ajouter</button></div>
 <script>
-/* La caméra : la photo du mur reste en place et se rapproche de la feuille, des racines à la cime. */
+/* La photo du mur reste en place. À chaque étape, elle se rapproche d’une partie de la feuille et s’y arrête, pour qu’on puisse lire. */
 (function(){
-  var C=document.querySelector('[data-ma-cam]'), I=document.querySelector('[data-ma-cam-in]'), A=[].slice.call(document.querySelectorAll('[data-ma-pas]')), att=0;
+  var C=document.querySelector('[data-ma-cam]'), I=document.querySelector('[data-ma-cam-in]'), A=[].slice.call(document.querySelectorAll('[data-ma-pas]')), att=0, vu=-1;
   var F={x:.2888,y:.1843,l:.4229,h:.4887}; /* place de la feuille dans la photo */
-  /* Vue par bloc : début et fin [x, y dans la feuille, largeur de la feuille / largeur de la scène]. 0 = photo entière */
-  var V=[[[.5,.56,0],[.5,.56,0]],[[.27,.885,1.9],[.73,.885,1.9]],[[.27,.65,1.9],[.73,.65,1.9]],[[.5,.42,1.3],[.5,.36,1.42]],[[.5,.12,1.75],[.5,.1,1.9]],[[.5,.5,-1],[.5,.5,-1]]];
-  function mix(a,b,t){ t=Math.max(0,Math.min(1,t)); t=t*t*(3-2*t); return [0,1,2].map(function(k){ return a[k]+(b[k]-a[k])*t; }); }
-  function pose(){
-    att=0; var vw=C.clientWidth, vh=C.clientHeight, H=innerHeight, mob=innerWidth<860, plein=Math.max(vw,vh/1.25);
-    var L=mob?vh+(H-vh)*.6:H*.62, n=0, f=0;
-    for(var i=0;i<A.length;i++){ var r=A[i].getBoundingClientRect(); if(r.top<=L){ n=i; f=(L-r.top)/r.height; } }
-    /* largeur de la photo en pixels pour chaque zoom */
-    function val(v){ var z=v[2]; return [v[0],v[1], z===0?plein : z===-1?Math.max(plein,Math.min(vw*.9/F.l,vh*.92/(F.h*1.25))) : z*vw*(mob?1:.92)/F.l]; }
-    var d=val(V[n][0]), e=val(V[n][1]), av=n?val(V[n-1][1]):d, c=f<.42?mix(av,d,f/.42):mix(d,e,(f-.46)/.44);
-    var W=c[2], h=W*1.25, x=vw/2-(F.x+c[0]*F.l)*W, y=vh/2-(F.y+c[1]*F.h)*h;
+  /* Par étape : centre visé dans la feuille (x, y), et zoom (largeur de la feuille / largeur de la scène). 0 = photo entière, -1 = feuille entière */
+  var V=[[.5,.56,0],[.5,.88,1.88],[.5,.655,2.55],[.5,.375,2.5],[.5,.085,2.2],[.5,.5,-1]];
+  function pose(anime){
+    var vw=C.clientWidth, vh=C.clientHeight, plein=Math.max(vw,vh/1.25), v=V[vu], z=v[2];
+    var W=z===0?plein : z===-1?Math.max(plein,Math.min(vw*.9/F.l,vh*.92/(F.h*1.25))) : z*vw/F.l, h=W*1.25;
+    var x=vw/2-(F.x+v[0]*F.l)*W, y=vh/2-(F.y+v[1]*F.h)*h;
     x=Math.min(0,Math.max(vw-W,x)); y=Math.min(0,Math.max(vh-h,y));
+    I.classList.toggle('is-anime',!!anime);
     I.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+(W/1600).toFixed(4)+')';
   }
-  function dem(){ if(!att) att=requestAnimationFrame(pose); }
-  addEventListener('scroll',dem,{passive:true}); addEventListener('resize',dem); pose();
+  function suivre(){
+    att=0; var H=innerHeight, vh=C.clientHeight, L=innerWidth<860?vh+(H-vh)*.55:H*.6, n=0;
+    for(var i=0;i<A.length;i++) if(A[i].getBoundingClientRect().top<=L) n=i;
+    if(n!==vu){ var premier=vu<0; vu=n; pose(!premier); }
+  }
+  addEventListener('scroll',function(){ if(!att) att=requestAnimationFrame(suivre); },{passive:true});
+  addEventListener('resize',function(){ pose(false); }); suivre();
 })();
 document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('[data-ma-add]').forEach(function(b){ b.addEventListener('click',function(){
