@@ -708,26 +708,77 @@
 .vb-inclus { font-size: 1.45rem; color: var(--encre); background: var(--papier); border-radius: 1.4rem; padding: 1.2rem 1.6rem; margin: -0.8rem 0 2rem; }
 
 /* La méthode Ankraj (methode-ankraj.html) */
-.ma-gal { display: block; }
-.ma-vis img { display: block; width: 100%; height: auto; border-radius: 2.4rem; }
+@font-face { font-family: "Caveat"; src: url("../../fonts/caveat.woff") format("woff"); font-display: swap; }
+.ma-hero { display: grid; grid-template-columns: 1fr 1fr; min-height: min(92vh, 92rem); background: var(--fond); }
+.ma-hero__img { position: relative; overflow: hidden; }
+.ma-hero__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+.ma-hero__txt { padding: 6rem clamp(3rem, 6vw, 10rem); align-self: center; max-width: 72rem; }
+.ma-hero h1 { font-size: clamp(5.2rem, 7.4vw, 10rem); line-height: .92; margin: 0 0 2.4rem; }
 .ma-prix { display: flex; align-items: center; gap: 2rem; margin: 0 0 2.4rem; }
-.ma-prix b { font-family: var(--hf); font-weight: 900; font-size: 4.8rem; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+.ma-prix b { font-family: var(--hf); font-weight: 900; font-size: 4.8rem; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
 .ma-prix span { font-size: 1.5rem; line-height: 1.4; color: var(--encre-douce); }
-.ma-ext { padding: 10rem 0; overflow: hidden; }
-.ma-ext h2, .ma-ex h2 { font-size: clamp(4rem, 5.6vw, 6.8rem); margin: 0 0 2rem; }
+.ma-hero .ma-cta { width: 100%; justify-content: center; }
+.ma-up { position: relative; background: #1d110b; color: #fff3df; }
+.ma-up__st { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.ma-up__st img { position: absolute; left: 0; top: 0; width: 2000px; max-width: none; height: auto; transform-origin: 0 0; will-change: transform; -webkit-mask-image: linear-gradient(#000 86%, transparent 99%); mask-image: linear-gradient(#000 86%, transparent 99%); }
+.ma-up__st::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(29,17,11,.94) 0%, rgba(29,17,11,.8) 34%, rgba(29,17,11,0) 66%); }
+.ma-up__in { position: relative; margin-top: -100vh; margin-top: -100svh; }
+.ma-et { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; }
+.ma-et .wrap { width: 100%; }
+.ma-et__t { max-width: 46rem; }
+.ma-et h2 { color: inherit; font-size: clamp(5rem, 7vw, 9.4rem); line-height: .94; margin: 0 0 2rem; }
+.ma-et h2 em { font-style: normal; color: #edb24a; }
+.ma-et h3 { color: inherit; font-family: var(--hf); font-weight: 900; font-size: clamp(5.4rem, 7.4vw, 10rem); line-height: .92; letter-spacing: -.04em; margin: 0 0 2rem; }
+.ma-et p { font-size: 1.8rem; line-height: 1.5; margin: 0 0 1.2rem; }
+.ma-et .ma-et__q { font-family: var(--hf); font-weight: 900; font-size: 2.5rem; line-height: 1.15; letter-spacing: -.02em; color: #edb24a; }
+.ma-et .ma-hand { display: inline-block; margin: 1.8rem 0 0; padding: 1.4rem 2.2rem 1.6rem; background: #fff7e8; color: #2a1d16; font-family: "Caveat", cursive; font-size: 3rem; line-height: 1.1; transform: rotate(-1.4deg); box-shadow: 0 18px 40px -18px rgba(0,0,0,.7); }
+.ma-hand small { display: block; font-family: var(--bf); font-size: 1.25rem; line-height: 1.4; color: #8a5230; margin-bottom: .5rem; }
+.ma-main { position: relative; background: #1d110b; color: #fff3df; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
+.ma-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.ma-main::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(20,11,6,.86) 0%, rgba(20,11,6,.55) 38%, rgba(20,11,6,0) 62%); }
+.ma-main .wrap { position: relative; z-index: 1; width: 100%; }
+.ma-main__t { margin-left: auto; max-width: 44rem; }
+.ma-main h2 { color: inherit; font-size: clamp(5rem, 6.6vw, 8.8rem); line-height: .94; margin: 0 0 2rem; }
+.ma-main h2 em { font-style: normal; color: #edb24a; }
+.ma-main p { font-size: 1.8rem; margin: 0; }
+.ma-ext { padding: 11rem 0 9rem; overflow: hidden; }
+.ma-ext h2 { font-size: clamp(4.4rem, 6vw, 7.6rem); line-height: .96; margin: 0 0 2rem; }
 .ma-lead { font-size: 1.8rem; max-width: 52ch; color: var(--encre-douce); margin: 0; }
 .ma-rail { display: flex; gap: 2rem; overflow-x: auto; scroll-snap-type: x proximity; padding: 5rem max(2.4rem, calc((100vw - 118rem) / 2)) 3rem; }
-.ma-rail img { flex: 0 0 auto; width: min(68vw, 32rem); height: auto; border-radius: 0.6rem; scroll-snap-align: center; box-shadow: 0 24px 44px -26px rgba(59, 42, 32, 0.6); }
-.ma-ex { background: #edb24a; color: var(--chocolat); padding: 10rem 0; }
-.ma-ex__in { display: grid; grid-template-columns: 1fr 1fr; gap: 7rem; align-items: center; }
-.ma-ex img { width: 100%; height: auto; border-radius: 0.6rem; box-shadow: 0 40px 80px -40px rgba(60, 30, 0, 0.7); }
-.ma-ex p { font-size: 1.8rem; max-width: 42ch; }
-.ma-ex .kicker { font-size: 1.3rem; color: var(--chocolat); }
-.ma-ex .ma-note { font-size: 1.45rem; margin-bottom: 3rem; }
+.ma-rail img { flex: 0 0 auto; width: min(68vw, 34rem); height: auto; border-radius: .4rem; scroll-snap-align: center; box-shadow: 0 24px 44px -26px rgba(59, 42, 32, .6); }
+.ma-fin { display: grid; grid-template-columns: 1fr 1fr; background: #c2401f; color: #fff3df; align-items: center; }
+.ma-fin > img { width: 100%; height: auto; display: block; }
+.ma-fin__t { padding: 6rem clamp(3rem, 6vw, 10rem); max-width: 72rem; }
+.ma-fin h2 { color: inherit; font-size: clamp(5rem, 6.6vw, 8.8rem); line-height: .94; margin: 0 0 2.4rem; }
+.ma-fin p { font-size: 1.8rem; max-width: 42ch; margin: 0 0 2.8rem; }
+.ma-fin .btn { background: #fff3df; color: #2a1d16; }
+.ma-fin .spec, .ma-fin .spec div { border-color: rgba(255,243,223,.32); }
+.ma-fin .spec dt { color: inherit; opacity: .85; }
+.ma-fin .ma-note { font-size: 1.4rem; margin: 2rem 0 0; }
+.ma-barre { display: none; }
 @media (max-width: 860px) {
-  .ma-ext, .ma-ex { padding: 7rem 0; }
-  .ma-ex__in { grid-template-columns: 1fr; gap: 4rem; }
+  .ma-hero { grid-template-columns: 1fr; min-height: 0; }
+  .ma-hero__img img { position: static; height: auto; aspect-ratio: 1/1.06; object-position: 50% 30%; display: block; }
+  .ma-hero__txt { padding: 3.2rem 2.4rem 5.6rem; }
+  .ma-hero h1 { font-size: clamp(5.4rem, 16vw, 7rem); margin-bottom: 1.8rem; }
+  .ma-up__st::after { background: linear-gradient(0deg, rgba(29,17,11,.97) 0%, rgba(29,17,11,.94) 42%, rgba(29,17,11,0) 66%); }
+  .ma-et { align-items: flex-end; padding-bottom: 11rem; }
+  .ma-et h3 { font-size: clamp(4.8rem, 14vw, 6.4rem); margin-bottom: 1.4rem; }
+  .ma-et p, .ma-main p, .ma-fin p { font-size: 1.7rem; }
+  .ma-et .ma-et__q { font-size: 2.2rem; }
+  .ma-main { display: block; min-height: 0; }
+  .ma-main img { position: static; height: auto; aspect-ratio: 4/4.4; object-position: 40% 62%; display: block; }
+  .ma-main::after { display: none; }
+  .ma-main .wrap { padding-top: 3.2rem; padding-bottom: 7rem; }
+  .ma-main__t { margin: 0; }
+  .ma-ext { padding: 7.6rem 0 6rem; }
+  .ma-fin { grid-template-columns: 1fr; }
+  .ma-fin__t { padding: 4.4rem 2.4rem 7rem; }
+  .ma-barre { position: fixed; z-index: 60; left: 1.2rem; right: 1.2rem; bottom: calc(1.2rem + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: .8rem .8rem .8rem 2rem; border-radius: 99px; background: #2a1d16; color: #fff3df; box-shadow: 0 14px 34px -12px rgba(0,0,0,.6); transform: translateY(160%); visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility .3s; }
+  .ma-barre span { font-size: 1.4rem; line-height: 1.2; }
+  .ma-barre b { display: block; font-family: var(--hf); font-weight: 900; font-size: 2rem; letter-spacing: -.02em; }
+  .ma-barre .btn { padding: 1.3rem 2.4rem; }
+  .ma-achat .ma-barre { transform: none; visibility: visible; }
+  .ma-achat .fab, .ma-achat .cmenu { opacity: 0; pointer-events: none; }
 }
-.ma-ex .btn { background: var(--chocolat); color: var(--fond); }
-.ma-ex .kicker:before { background: var(--chocolat); }
-.ma-met .val q { quotes: none; font-style: normal; font-size: 3rem; }
+@media (prefers-reduced-motion: reduce) { .ma-barre { transition: none; } }
