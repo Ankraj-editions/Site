@@ -2110,3 +2110,17 @@ html.cart-on {
 .center-page .gvb__col h2 { font-family: var(--hf); font-size: 2.2rem; margin: 0 0 .4rem; }
 .center-page .gvb__col .btn { justify-content: center; }
 .center-page .gvb__note { font-size: 1.45rem; }
+
+/* Page de récupération de « La méthode Ankraj » */
+.dla { max-width: 64rem; }
+.dla__l { list-style: none; margin: 2.4rem 0 0; padding: 0; text-align: left; }
+.dla__l li { display: grid; grid-template-columns: 9rem 1fr; gap: 1.8rem; align-items: start; padding: 2.4rem 0; border-top: 1px solid rgba(59, 42, 32, .16); }
+.dla__l img { width: 100%; height: auto; border-radius: .4rem; box-shadow: 0 .8rem 2rem rgba(59, 42, 32, .22); }
+.dla__l h3 { font-family: var(--hf); font-size: 2.1rem; line-height: 1.1; margin: 0 0 .8rem; }
+.dla__l p { font-size: 1.5rem; line-height: 1.5; margin: 0 0 1.4rem; color: var(--encre-douce); }
+.dla__l .dla__n { font-size: 1.35rem; margin: .8rem 0 1.8rem; }
+.dla__l li .dla__n:last-child { margin-bottom: 0; }
+.dla__l .btn { width: 100%; justify-content: center; text-align: center; }
+.dla .dl__seg { justify-content: flex-start; flex-wrap: wrap; margin-bottom: 1.6rem; }
+@media (max-width: 520px) { .dla { padding: 2.4rem 1.6rem; } .dla__l li { grid-template-columns: 7.2rem 1fr; gap: 1.4rem; } .dla .dl__seg { gap: .6rem; flex-wrap: nowrap; } .dla .dl__seg button { flex: 1; padding: .9rem .4rem; font-size: 1.3rem; white-space: nowrap; } .dla__l .btn { padding-left: 1rem; padding-right: 1rem; font-size: 1.4rem; } }
+@media (min-width: 640px) { .dla__l li { grid-template-columns: 14rem 1fr; gap: 2.8rem; } }
