@@ -731,11 +731,10 @@ article.ma-pas { display: block; min-height: 135vh; min-height: 135svh; }
 .ma-pas .ma-cta { width: 100%; justify-content: center; }
 .ma-pas .spec { width: 100%; }
 .ma-pas .ma-note { font-size: 1.4rem; color: var(--encre-douce); margin: 2rem 0 0; }
-.ma-main { position: relative; background: #1d110b; color: #fff3df; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
-.ma-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-.ma-main::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(20,11,6,.86) 0%, rgba(20,11,6,.55) 38%, rgba(20,11,6,0) 62%); }
-.ma-main .wrap { position: relative; z-index: 1; width: 100%; }
-.ma-main__t { margin-left: auto; max-width: 44rem; }
+.ma-main { background: #1d110b; color: #fff3df; display: grid; grid-template-columns: 1.45fr 1fr; align-items: center; }
+.ma-main img { display: block; width: 100%; height: 100%; min-height: 62rem; object-fit: cover; }
+.ma-main .wrap { padding: 6rem clamp(3rem, 5vw, 8rem); width: 100%; }
+.ma-main__t { max-width: 44rem; }
 .ma-main h2 { color: inherit; font-size: clamp(5rem, 6.6vw, 8.8rem); line-height: .94; margin: 0 0 2rem; }
 .ma-main h2 em { font-style: normal; color: #edb24a; }
 .ma-main p { font-size: 1.8rem; margin: 0; }
@@ -758,9 +757,8 @@ article.ma-pas { display: block; min-height: 135vh; min-height: 135svh; }
   .ma-pas p { font-size: 1.75rem; }
   .ma-pas .ma-pas__q { font-size: 2.2rem; margin-bottom: 1rem; }
   .ma-main { display: block; min-height: 0; }
-  .ma-main img { position: static; height: auto; aspect-ratio: 4/3; object-position: 40% 66%; display: block; }
-  .ma-main::after { display: none; }
-  .ma-main .wrap { padding-top: 3.2rem; padding-bottom: 7rem; }
+  .ma-main img { height: auto; min-height: 0; }
+  .ma-main .wrap { padding: 3.2rem 2.4rem 7rem; }
   .ma-main__t { margin: 0; }
   .ma-ext { padding: 7.6rem 0 6rem; }
   .ma-barre { position: fixed; z-index: 60; left: 1.2rem; right: 1.2rem; bottom: calc(1.2rem + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: .8rem .8rem .8rem 2rem; border-radius: 99px; background: #2a1d16; color: #fff3df; box-shadow: 0 14px 34px -12px rgba(0,0,0,.6); transform: translateY(160%); visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility .3s; }
