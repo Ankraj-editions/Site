@@ -45,7 +45,7 @@ exports.handler = async (event) => {
   if (s.payment_status !== "paid") return json(200, { ok: true, vb: false, enAttente: true });
   const infos = { numero: numeroDe(s), email: (s.customer_details && s.customer_details.email) || "" };
   // Vision board adulte « La méthode Ankraj » : le guide et la feuille A3.
-  const adulte = Number(m.adu) > 0 ? [{ f: "adulte-guide", nom: "Le guide (PDF, 28 pages)" }, { f: "adulte-fiche", nom: "L’affiche à compléter (PDF, A3)" }] : [];
+  const adulte = Number(m.adu) > 0 ? [{ f: "adulte-guide", nom: "Le guide (PDF, 32 pages)" }, { f: "adulte-fiche", nom: "L’affiche à compléter (PDF, A3)" }, { f: "adulte-claire", nom: "L’affiche claire, moins d’encre (PDF, A3)" }, { f: "adulte-images", nom: "27 images à découper (PDF)" }] : [];
   if (q.f && adulte.some((x) => x.f === q.f)) return envoyer(q.f);
   if (!(Number(m.vbn) > 0)) return q.f ? json(403, { ok: false }) : json(200, { ok: true, vb: false, adulte, affiche: Number(m.vba) > 0, ...infos });
   // Comme le bonus de la premium : toutes les versions (français + anglais, fille + garçon).

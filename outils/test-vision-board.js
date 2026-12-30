@@ -183,8 +183,8 @@ fake.listen(4568, async () => {
   const nm = MAILS.length; r = await avis(ad);
   ok(PI[ad.payment_intent].metadata.suivi_statut === "livree" && MAILS.length === nm + 1 && /méthode Ankraj/.test(MAILS.at(-1).subject) && !/fille et garçon/.test(MAILS.at(-1).htmlContent), "adulte : commande livrée, e-mail adapté");
   j = JSON.parse((await get(dl, { commande: ad.id })).body);
-  ok(j.vb === false && j.adulte.length === 2 && !j.fichiers, "adulte : 2 fichiers, pas ceux de l'enfant");
-  for (const f of ["adulte-guide", "adulte-fiche"]) { r = await get(dl, { commande: ad.id, f });
+  ok(j.vb === false && j.adulte.length === 4 && !j.fichiers, "adulte : 4 fichiers, pas ceux de l'enfant");
+  for (const f of ["adulte-guide", "adulte-fiche", "adulte-claire", "adulte-images"]) { r = await get(dl, { commande: ad.id, f });
     ok(r.statusCode === 200 && Buffer.from(r.body, "base64").slice(0, 4).toString() === "%PDF" && r.body.length < 5.8e6, "adulte : " + f + " téléchargé (sous la limite de 6 Mo de Netlify)"); }
   ok((await get(dl, { commande: ad.id, f: "a3-fr-fille" })).statusCode === 403 && (await get(dl, { commande: num.id, f: "adulte-guide" })).statusCode === 403, "chaque achat n'ouvre que ses propres fichiers");
   process.env.BONUS_CODE = "TEST"; ok((await get(F("bonus"), { code: "test", f: "adulte-guide" })).statusCode === 403 && (await get(F("bonus"), { code: "test", f: "a3-fr-fille" })).statusCode === 200, "le code bonus du livre n'ouvre pas le guide adulte");

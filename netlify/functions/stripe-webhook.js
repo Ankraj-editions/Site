@@ -173,7 +173,7 @@ async function mailFichiers(resume, sessionId, affiche, enfant = true, adulte = 
   const prenom = String(resume.nom || "").trim().split(/\s+/)[0] || "";
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const quoi = [enfant ? "les planches A3 et A4 de « Mon Vision Board », en français et en anglais, en version fille et garçon, l’exemple rempli et le mode d’emploi" : "",
-    adulte ? "le guide « La méthode Ankraj » et son affiche A3 à compléter" : ""].filter(Boolean).join(", ainsi que ");
+    adulte ? "le guide « La méthode Ankraj » avec son affiche A3 et ses images à découper" : ""].filter(Boolean).join(", ainsi que ");
   const titre = enfant && adulte ? "Vos fichiers sont prêts" : enfant ? "Votre vision board est prêt" : "La méthode Ankraj est à vous";
   const html = `<!doctype html><html><body style="margin:0;background:#f2e8d5;font-family:Helvetica,Arial,sans-serif;color:#3b2a20">
 <div style="max-width:520px;margin:0 auto;padding:40px 24px">

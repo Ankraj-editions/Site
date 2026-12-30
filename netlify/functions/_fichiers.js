@@ -11,6 +11,8 @@ for (const [k, n] of Object.entries(NOMS)) for (const [l, L] of Object.entries(L
 for (const [l, L] of Object.entries(LANGUES)) FICHIERS["exemple-" + l] = ["exemple-" + l + ".pdf", "Ankraj_VisionBoard_exemple_" + L + ".pdf"];
 // Vision board adulte « La méthode Ankraj » : réservé aux acheteurs (telechargement.js), jamais servi par la page bonus.
 FICHIERS["adulte-guide"] = ["adulte-guide.pdf", "Ankraj_La_methode_Ankraj_guide.pdf"];
+FICHIERS["adulte-claire"] = ["adulte-claire.pdf", "Ankraj_La_methode_Ankraj_affiche_claire_A3.pdf"];
+FICHIERS["adulte-images"] = ["adulte-images.pdf", "Ankraj_La_methode_Ankraj_images_a_decouper.pdf"];
 FICHIERS["adulte-fiche"] = ["adulte-fiche.pdf", "Ankraj_La_methode_Ankraj_affiche_A3.pdf"];
 const json = (code, obj) => ({ statusCode: code, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(obj) });
 function envoyer(cle) {
