@@ -122,7 +122,7 @@
   var C=document.querySelector('[data-ma-cam]'), I=document.querySelector('[data-ma-cam-in]'), A=[].slice.call(document.querySelectorAll('[data-ma-pas]')), att=0, vu=-1;
   var F={x:.2888,y:.1843,l:.4229,h:.4887}; /* place de la feuille dans la photo */
   /* Par étape : centre visé dans la feuille (x, y), et zoom (largeur de la feuille / largeur de la scène). 0 = photo entière, -1 = feuille entière */
-  var V=[[.5,.56,0],[.5,.88,1.88],[.5,.655,2.55],[.5,.375,2.5],[.5,.085,2.2],[.5,.5,-1]];
+  var V=[[.5,.56,0],[.5,.88,1.88],[.5,.655,2.55],[.5,.385,1.06],[.5,.085,2.2],[.5,.5,-1]];
   function pose(anime){
     var vw=C.clientWidth, vh=C.clientHeight, plein=Math.max(vw,vh/1.25), v=V[vu], z=v[2];
     var W=z===0?plein : z===-1?Math.max(plein,Math.min(vw*.9/F.l,vh*.92/(F.h*1.25))) : z*vw/F.l, h=W*1.25;
